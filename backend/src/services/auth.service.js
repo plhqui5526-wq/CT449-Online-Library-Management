@@ -2,7 +2,7 @@ import bcrypt from "bcrypt";
 import NhanVien from "../models/NhanVien";
 import PhienDangNhap from "../models/PhienDangNhap";
 import DocGia from "../models/DocGia";
-import { ApiError } from "../utils/api-error";
+import { ApiError } from "../lib/api-error";
 
 function checkCredentials(username, password) {
   if (typeof username !== "string" || !username.trim() || typeof password !== "string" || !password.trim()) {
