@@ -1,0 +1,26 @@
+[
+  {
+    "id": "tat-ca",
+    "name": "Tất cả sách"
+  },
+  {
+    "id": "cham-lai",
+    "name": "Chậm lại một chút",
+    "note": "Những trang sách để dành cho một buổi chiều không vội."
+  },
+  {
+    "id": "mien-tay",
+    "name": "Đi về miền Tây",
+    "note": "Đất, người và những câu chuyện phương Nam."
+  },
+  {
+    "id": "bat-dau",
+    "name": "Bắt đầu một điều mới",
+    "note": "Một điểm khởi đầu cho những điều bạn muốn học."
+  },
+  {
+    "id": "the-gioi",
+    "name": "Nhìn ra thế giới",
+    "note": "Đi xa hơn, qua những trang sách."
+  }
+]
