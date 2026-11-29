@@ -12,11 +12,11 @@ const SachSchema = new Schema({
   ChuDe: String,
   NhanKe: [String],
   ViTriKe: String,
+  AnhBia: String,
   LoiGioiThieu: String,
   NhanManh: { type: Boolean, default: false },
   DangHienThi: { type: Boolean, default: true },
   ISBN: String,
-  
 });
 
 module.exports = mongoose.model("Sach", SachSchema, "Sach");

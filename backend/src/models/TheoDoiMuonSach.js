@@ -7,8 +7,6 @@ const TheoDoiMuonSachSchema = new Schema({
     ngayMuon: { type: Date, required: true, default: Date.now },
     ngayHenTra: { type: Date, default: null },
     ngayTra: { type: Date, default: null },
-    maNhanVienGiao: { type: Schema.Types.ObjectId, ref: "NhanVien" },
-    maNhanVienNhanTra: { type: Schema.Types.ObjectId, ref: "NhanVien" },
 });
 
 // Chỉ một lượt đang mở cho cặp độc giả và sách. Lượt đã trả vẫn nằm trong lịch sử.

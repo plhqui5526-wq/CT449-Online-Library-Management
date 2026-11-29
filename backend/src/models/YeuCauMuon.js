@@ -5,10 +5,7 @@ const YeuCauMuonSchema = new Schema({
   maSach: { type: Schema.Types.ObjectId, ref: "Sach", required: true },
   TrangThai: { type: String, enum: ["CHO_XU_LY", "DA_THUC_HIEN", "DA_HUY", "TU_CHOI"], default: "CHO_XU_LY", },
   NgayGui: { type: Date, default: Date.now },
-  NgayXuLy: Date,
-  maNhanVienXuLy: { type: Schema.Types.ObjectId, ref: "NhanVien", select: false, },
   LyDoTuChoi: String,
-  luotMuon: { type: Schema.Types.ObjectId, ref: "TheoDoiMuonSach" },
 });
 
 // Chỉ một yêu cầu đang chờ cho một cặp độc giả/sách. Bấm gửi lại có thể đọc lại yêu cầu đó.
