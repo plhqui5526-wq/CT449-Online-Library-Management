@@ -1,11 +1,8 @@
-import mongoose from "mongoose";
+const mongoose = require("mongoose");
 
-export default async function connectDB() {
-    try {
-        await mongoose.connect(process.env.MONGODB_URI);
-        console.log("Connected to the database: ", mongoose.connection.name);
-    } catch(error) {
-        console.error("Failed to connect to the database: ", mongoose.connection.name);
-        process.exit(1);
-    }
+async function connectDB() {
+  const uri = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/mucluc_demo";
+  await mongoose.connect(uri);
 }
+
+module.exports = { connectDB };
