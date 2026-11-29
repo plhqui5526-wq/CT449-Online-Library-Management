@@ -19,4 +19,4 @@ const SachSchema = new Schema({
   
 });
 
-export default mongoose.model("Sach", SachSchema);
+module.exports = mongoose.model("Sach", SachSchema, "Sach");

@@ -14,14 +14,7 @@ const YeuCauMuonSchema = new Schema({
 // Chỉ một yêu cầu đang chờ cho một cặp độc giả/sách. Bấm gửi lại có thể đọc lại yêu cầu đó.
 YeuCauMuonSchema.index(
   { maDocGia: 1, maSach: 1 },
-  {
-    unique: true,
-    partialFilterExpression: {
-      TrangThai: "CHO_XU_LY",
-      maDocGia: { $type: "objectId" },
-      maSach: { $type: "objectId" },
-    },
-  },
+  { unique: true, partialFilterExpression: { TrangThai: "CHO_XU_LY" } },
 );
 
 export default mongoose.model("YeuCauMuon", YeuCauMuonSchema, "YeuCauMuon");

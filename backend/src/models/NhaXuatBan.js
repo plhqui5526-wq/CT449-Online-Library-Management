@@ -7,4 +7,4 @@ const NhaXuatBanSchema = new Schema({
     NgungSuDung: { type: Boolean, default: false },
 });
 
-export default mongoose.model("NhaXuatBan", NhaXuatBanSchema);
+module.exports = mongoose.model("NhaXuatBan", NhaXuatBanSchema, "NhaXuatBan");

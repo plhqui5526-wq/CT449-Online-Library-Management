@@ -10,4 +10,4 @@ const NhanVienSchema = new Schema({
     soDienThoai: String,
 });
 
-export default mongoose.model("NhanVien", NhanVienSchema);
+module.exports = mongoose.model("NhanVien", NhanVienSchema, "NhanVien");

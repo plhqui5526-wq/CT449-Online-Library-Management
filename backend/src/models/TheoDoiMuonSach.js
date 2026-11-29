@@ -17,4 +17,4 @@ TheoDoiMuonSachSchema.index(
   { unique: true, partialFilterExpression: { ngayTra: null } },
 );
 
-export default mongoose.model("TheoDoiMuonSach", TheoDoiMuonSachSchema);
+module.exports = mongoose.model("TheoDoiMuonSach", TheoDoiMuonSachSchema, "LuotMuon");

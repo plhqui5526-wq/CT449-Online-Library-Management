@@ -8,4 +8,6 @@ const PhienDangNhapSchema = new Schema({
     HanHet: { type: Date, required: true },
 });
 
-export default mongoose.model("PhienDangNhap", PhienDangNhapSchema);
+PhienDangNhapSchema.index({ HanHet: 1 }, { expireAfterSeconds: 0 });
+
+module.exports = mongoose.model("PhienDangNhap", PhienDangNhapSchema, "PhienDangNhap");

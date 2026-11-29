@@ -11,9 +11,8 @@ const DocGiaSchema = new Schema({
   TenDangNhap: { type: String, trim: true, lowercase: true },
   MatKhauBam: { type: String, select: false },
   HoatDong: { type: Boolean, default: true },
-  SoSachDangMuon: { type: Number, default: 0, min: 0 },
 });
 
 DocGiaSchema.index({ TenDangNhap: 1 }, { unique: true, sparse: true });
 
-export default mongoose.model("DocGia", DocGiaSchema);
+module.exports = mongoose.model("DocGia", DocGiaSchema, "DocGia");
