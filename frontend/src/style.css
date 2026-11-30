@@ -2,7 +2,6 @@
   font-family: "Be Vietnam Pro", sans-serif;
   color: #283b33;
   background: #faf9f5;
-  font-synthesis: none;
   font-weight: 400;
   line-height: 1.6;
   --paper: #faf9f5;
@@ -22,7 +21,7 @@ body {
 button,
 input,
 select {
-  font: inherit;
+  font: inherit; /* Dùng kiểu chữ của phần tử cha thay vì mặc định khác của nút hoặc ô nhập. */
 }
 button {
   cursor: pointer;
@@ -49,23 +48,15 @@ h2 {
   font-weight: 400;
   line-height: 1.22;
 }
-
-.book-cards-section {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 3px solid #a9523e;
+  outline-offset: 5px;
 }
-
-.book-card {
-    border: solid 1px var(--rust);
-    padding: 30px;
-    margin: 10px;
-    line-height: 2;
+input {
+  min-width: 0;
 }
-
-.unavailable {
-    color: var(--rust);
-}
-
-.available {
-    color: var(--green);
+svg {
+  flex-shrink: 0;
 }

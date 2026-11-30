@@ -1,0 +1,9 @@
+<!-- Khai báo ảnh SVG và vùng tọa độ 64 × 64 để trình duyệt co biểu tượng theo cỡ thẻ. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Vẽ nền xanh chiếm cả khung. rx bo tròn bốn góc theo bán kính 12 đơn vị. -->
+  <rect width="64" height="64" rx="12" fill="#243d35"/>
+  <!-- d chứa hai hình kín làm trang sách. fill tô sáng để hình sách nổi trên nền. -->
+  <path d="M15 16h14v32H15zm20 0h14v32H35z" fill="#f7f4eb"/>
+  <!-- Vẽ hai nét dọc tối trên trang sách bằng cùng màu nền của biểu tượng. -->
+  <path d="M21 23h2v19h-2zm20 0h2v19h-2z" fill="#243d35"/>
+</svg>
