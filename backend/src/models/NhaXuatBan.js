@@ -1,5 +1,5 @@
-import mongoose from "mongoose";
-import { Schema } from "mongoose";
+const mongoose = require("mongoose");
+const { Schema } = mongoose;
 
 const NhaXuatBanSchema = new Schema({
     TenNXB: { type: String, required: true },

@@ -1,5 +1,5 @@
-import mongoose from "mongoose";
-import { Schema } from "mongoose";
+const mongoose = require("mongoose");
+const { Schema } = mongoose;
 
 const TheoDoiMuonSachSchema = new Schema({
     maDocGia: { type: Schema.Types.ObjectId, ref: "DocGia", required: true },
