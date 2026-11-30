@@ -1,20 +1,20 @@
-const app = require("./app");
-const {connectDB} = require("./utils/mongodb.util");
-const PORT = process.env.PORT;
+const { app } = require("./app.js");
+const { connectDB } = require("./config/db.js");
+const YeuCauMuon = require("./models/YeuCauMuon.js");
 
-
-async function startServer() {
-    try {
-        const db = await connectDB();
-        app.locals.db = db;
-        app.listen(PORT, () => {
-            console.log("Server started");
-        });
-    } catch(error) {
-        console.error("Connection failed: ", error);
-        process.exit(1);
-    }
+// Kết nối MongoDB, chuẩn bị chỉ mục yêu cầu mượn rồi mở cổng Express.
+async function start() {
+  await connectDB();
+  await YeuCauMuon.init();
+  const port = process.env.PORT || 3000;
+  // Đổi cổng cấu hình thành số rồi mở HTTP tại địa chỉ máy cục bộ.
+  // Callback chạy khi cổng đã sẵn sàng.
+  app.listen(Number(port), "127.0.0.1", () => {
+    console.log("Mục Lục đang chạy ở http://127.0.0.1:" + port);
+  });
 }
 
-startServer();
-
+start().catch((error) => {
+  console.error(error.message);
+  process.exit(1);
+});
