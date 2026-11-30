@@ -15,4 +15,4 @@ YeuCauMuonSchema.index(
   { unique: true, partialFilterExpression: { TrangThai: "CHO_XU_LY" } },
 );
 
-export default mongoose.model("YeuCauMuon", YeuCauMuonSchema, "YeuCauMuon");
+module.exports = mongoose.model("YeuCauMuon", YeuCauMuonSchema, "YeuCauMuon");
