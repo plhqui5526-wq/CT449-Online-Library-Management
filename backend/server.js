@@ -1,5 +1,5 @@
 const { app } = require("./app.js");
-const { connectDB } = require("./config/db.js");
+const { connectDB } = require("./config/database.js");
 const YeuCauMuon = require("./models/YeuCauMuon.js");
 
 // Kết nối MongoDB, chuẩn bị chỉ mục yêu cầu mượn rồi mở cổng Express.
