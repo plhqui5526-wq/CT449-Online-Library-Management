@@ -1,293 +1,799 @@
 :root {
-  --ink: #243d35; /* Màu xanh đậm dùng cho chữ chính và nút. */
-  --paper: #f7f4eb; /* Nền màu giấy dùng trên toàn trang. */
-  --surface: #fffdf7; /* Nền sáng hơn cho biểu mẫu, thẻ sách và bảng. */
-  --line: #d9d5c7; /* Màu viền nhẹ để phân biệt các vùng nội dung. */
+  --paper: #faf9f5; /* Màu giấy ngà của giao diện ban đầu. */
+  --ink: #283b33; /* Xanh đậm cho chữ và tiêu đề. */
+  --muted: #646c61; /* Màu chữ phụ trên nền sáng. */
+  --line: #dedfd5; /* Viền mảnh dùng để chia các vùng. */
+  --green: #294d3e; /* Màu nhận diện của nút và liên kết. */
+  --sage: #e9ede2; /* Nền xanh nhạt của sách nổi bật và thông báo. */
+  --rust: #a9523e; /* Đỏ đất dùng làm điểm nhấn. */
+  --serif: "Lora", Georgia, serif; /* Phông có chân giữ nét trang sách. */
+  color: var(--ink); /* Các phần tử con kế thừa màu chữ chính. */
+  background: var(--paper); /* Nền chung phủ cả chiều cao của cửa sổ. */
+  font-family: "Be Vietnam Pro", Arial, sans-serif; /* Dùng phông không chân cho nội dung và biểu mẫu. */
+  line-height: 1.6; /* Mỗi dòng cao gấp 1,6 lần cỡ chữ. */
 }
 
 * {
-  box-sizing: border-box; /* Width và height tính luôn phần đệm và viền. */
+  box-sizing: border-box; /* Chiều rộng và chiều cao tính luôn viền và phần đệm. */
 }
 
 body {
-  margin: 0; /* Bỏ lề trình duyệt để nền thanh đầu trang phủ hết chiều ngang. */
-  background: var(--paper); /* Dùng màu nền đã khai báo ở :root. */
-  color: var(--ink); /* Dùng chữ xanh đậm làm màu mặc định. */
-  font-family: "Be Vietnam Pro", Arial, sans-serif; /* Dùng phông chính và phông dự phòng nếu chưa tải được. */
-  font-size: 15px; /* Cỡ chữ chung cho nội dung và bảng. */
-  line-height: 1.6; /* Dòng chữ cao gấp 1,6 lần cỡ chữ để dễ đọc. */
+  margin: 0; /* Để dải đầu trang phủ tới mép cửa sổ. */
+  font-size: 14px; /* Cỡ chữ chung cho nội dung. */
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0; /* Từng khối tự đặt khoảng cách theo nội dung. */
 }
 
 h1,
 h2,
 h3 {
-  font-family: Lora, Georgia, serif; /* Giữ nét chữ có chân của nhận diện Mục Lục. */
-  font-weight: 500; /* Khớp độ đậm của phông Lora được nạp. */
-  line-height: 1.25; /* Tiêu đề nhiều dòng có khoảng cách gọn hơn đoạn văn. */
+  font-family: var(--serif); /* Tạo phân cấp kiểu chữ giữa tiêu đề và nội dung. */
+  font-weight: 500; /* Khớp độ đậm của Lora đang được nạp. */
+  line-height: 1.2; /* Giữ các dòng tiêu đề sát nhau. */
 }
 
 h1 {
-  font-size: 2rem; /* Cỡ tiêu đề trang bằng hai lần cỡ chữ gốc của trình duyệt. */
+  font-size: clamp(2.4rem, 4.4vw, 3.65rem); /* Chữ co theo màn hình trong khoảng đã đặt. */
+  letter-spacing: -0.035em; /* Thu nhẹ khoảng cách chữ ở tiêu đề lớn. */
+}
+
+h2 {
+  font-size: clamp(1.6rem, 2.6vw, 2.3rem); /* Phân cấp cho tiêu đề từng khu vực. */
 }
 
 a {
-  color: inherit; /* Liên kết lấy màu chữ của vùng chứa, kể cả trên thanh điều hướng. */
+  color: inherit; /* Liên kết lấy màu chữ của vùng chứa. */
+  text-decoration: none; /* Đường gạch chân được dùng riêng cho các trạng thái cần chú ý. */
 }
 
-img {
-  display: block; /* Bỏ khoảng hở dưới ảnh do căn theo đường chân chữ. */
-  max-width: 100%; /* Ảnh không rộng hơn vùng chứa. */
+button,
+input,
+select,
+textarea {
+  font: inherit; /* Đồng bộ kiểu chữ của điều khiển và nội dung. */
+}
+
+button,
+.button-link {
+  display: inline-block; /* Cho liên kết hành động có cùng dạng khối với nút. */
+  padding: 9px 14px; /* Mở rộng vùng bấm quanh chữ. */
+  border: 1px solid var(--green); /* Giữ kích thước ổn định giữa nút chính và phụ. */
+  background: var(--green); /* Phân biệt thao tác chính bằng màu nhận diện. */
+  color: #fff; /* Chữ trắng trên nền xanh. */
+  cursor: pointer; /* Con trỏ bàn tay báo có thể bấm. */
+}
+
+button:disabled {
+  opacity: 0.54; /* Giảm độ đậm của thao tác hiện chưa khả dụng. */
+  cursor: default; /* Giữ con trỏ thường trên nút vô hiệu hóa. */
+}
+
+:is(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--rust); /* Nhìn thấy vị trí khi điều hướng bằng bàn phím. */
+  outline-offset: 3px; /* Tách viền báo vị trí khỏi viền điều khiển. */
+}
+
+.secondary {
+  border-color: var(--line); /* Viền sáng cho thao tác phụ. */
+  background: transparent; /* Đồng nhất với nền của trang hoặc biểu mẫu. */
+  color: var(--ink); /* Chữ xanh đậm dễ đọc trên nền sáng. */
 }
 
 .container {
-  width: 92%; /* Chừa lề hai bên bằng phần còn lại của chiều rộng màn hình. */
-  max-width: 1100px; /* Giới hạn chiều dài dòng chữ và bảng trên màn hình lớn. */
-  margin: 0 auto; /* Lề trên dưới bằng 0, lề trái phải tự chia đều để căn giữa. */
+  width: min(1248px, calc(100% - 96px)); /* Lề hai bên 48px và giới hạn chiều ngang trên màn hình lớn. */
+  margin-inline: auto; /* Chia đều phần chiều rộng còn lại để căn giữa. */
 }
 
-main {
-  padding: 24px 0 48px; /* Lần lượt là đệm trên, đệm hai bên và đệm dưới. */
+main.container {
+  min-height: 54vh; /* Giữ chân trang thấp hơn trên những trang ít nội dung. */
+}
+
+.muted {
+  color: var(--muted); /* Dùng cho tác giả, mô tả và thông tin phụ. */
+}
+
+.accent {
+  color: var(--rust); /* Nhấn cụm chữ hoặc số cần chú ý. */
+}
+
+.eyebrow {
+  font-size: 0.7rem; /* Nhãn đi kèm nhỏ hơn tiêu đề. */
+  letter-spacing: 0.12em; /* Tách chữ để nhãn in hoa dễ đọc. */
+  text-transform: uppercase; /* Dùng cùng kiểu nhãn cho các khu vực. */
+}
+
+.announcement {
+  padding: 8px 16px; /* Tạo dải xanh mảnh phía trên thanh điều hướng. */
+  background: #294337; /* Màu xanh tối của bản gốc. */
+  color: #f2f3e8; /* Chữ sáng trên dải đầu trang. */
+  text-align: center; /* Giữ câu giới thiệu ở giữa. */
+  font-size: 0.62rem; /* Dòng nhãn nhỏ, không lấn át tên thư viện. */
+  letter-spacing: 0.16em; /* Tạo độ thoáng cho chữ in hoa. */
+  text-transform: uppercase; /* Giữ dáng chữ của dải nhận diện. */
+}
+
+.site-header,
+.site-nav,
+.user-nav,
+.staff-nav,
+.actions {
+  display: flex; /* Xếp các phần tử theo hàng ngang. */
+  align-items: center; /* Canh giữa chiều dọc các phần tử trên một hàng. */
+  gap: 18px; /* Tách các mục để dễ đọc và bấm. */
+  flex-wrap: wrap; /* Cho xuống hàng khi màn hình hẹp. */
 }
 
 .site-header {
-  background: var(--ink); /* Nền xanh đậm giúp thanh điều hướng dễ nhận ra. */
-  color: #fffdf7; /* Tạo độ tương phản cho chữ trên nền xanh. */
-}
-
-.menu,
-.actions {
-  display: flex; /* Xếp liên kết hoặc nút theo hàng ngang. */
-  flex-wrap: wrap; /* Cho phép xuống hàng khi chiều ngang không đủ. */
-  align-items: center; /* Căn giữa các phần tử theo chiều dọc của hàng. */
-  gap: 12px; /* Tạo khoảng cách đều giữa các phần tử. */
-}
-
-.menu {
-  min-height: 60px; /* Giữ thanh điều hướng đủ cao khi chỉ có một hàng. */
-  padding: 10px 0; /* Tạo đệm dọc, giữ lề ngang do container định sẵn. */
-}
-
-.menu a {
-  text-decoration: none; /* Bỏ gạch chân mặc định trong thanh điều hướng. */
-}
-
-.menu a:hover,
-.menu a.router-link-active {
-  text-decoration: underline; /* Nhận biết liên kết đang trỏ chuột và trang đang mở. */
+  min-height: 100px; /* Dành khoảng trống riêng cho logo và điều hướng. */
+  justify-content: space-between; /* Logo, menu và tài khoản đứng thành ba nhóm. */
+  padding-block: 16px; /* Chừa đệm dọc khi các nhóm xuống hàng. */
+  border-bottom: 1px solid var(--line); /* Ngăn thanh điều hướng với nội dung. */
 }
 
 .brand {
-  margin-right: 16px; /* Tách tên thư viện khỏi các liên kết thao tác. */
-  font-family: Lora, Georgia, serif; /* Dùng cùng phông với tiêu đề. */
-  font-size: 1.45rem; /* Cho tên thư viện nổi hơn các mục điều hướng. */
+  display: flex; /* Đặt dấu ba gáy sách cạnh chữ Mục Lục. */
+  align-items: center; /* Căn giữa dấu và tên theo chiều dọc. */
+  gap: 15px; /* Chừa khoảng giữa hình và chữ. */
+  font-family: var(--serif); /* Đồng bộ với tiêu đề các trang. */
+  font-size: 1.85rem; /* Làm tên thư viện nổi hơn menu. */
+  line-height: 1.05; /* Giữ tên và dòng mô tả gần nhau. */
 }
 
-.menu button {
-  border-color: currentColor; /* Viền dùng màu chữ sáng để nút hiện trên nền xanh. */
+.brand small {
+  display: block; /* Đặt dòng Thư viện sách ở dưới tên. */
+  margin-top: 6px; /* Tách hai dòng tên và mô tả. */
+  font-family: "Be Vietnam Pro", Arial, sans-serif; /* Dùng kiểu chữ của các nhãn nhỏ. */
+  font-size: 0.58rem; /* Dòng phụ nhỏ hơn tên thư viện. */
+  letter-spacing: 0.23em; /* Giữ nét chữ rải đều như logo cũ. */
+  text-transform: uppercase; /* Dáng chữ in hoa của nhãn nhận diện. */
 }
 
-.intro,
-.detail {
-  display: grid; /* Đặt ảnh bìa và thông tin thành hai vùng. */
-  gap: 24px; /* Tách hai vùng để thông tin dễ đọc. */
-  align-items: start; /* Căn nội dung từng cột về đầu hàng. */
+.brand-mark {
+  position: relative; /* Làm mốc cho hai gáy sách đặt hai bên. */
+  width: 8px; /* Độ dày của gáy sách đứng giữa. */
+  height: 35px; /* Làm cuốn giữa cao hơn hai cuốn bên. */
+  margin-inline: 10px; /* Chừa chỗ cho hai gáy sách ngoài. */
+  background: var(--green); /* Màu gáy sách chính. */
 }
 
-.intro {
-  grid-template-columns: 1fr 180px; /* Cột chữ lấy phần còn lại, cột sách nổi bật rộng 180px. */
-  margin-bottom: 20px; /* Tạo khoảng cách trước bộ lọc. */
+.brand-mark::before,
+.brand-mark::after {
+  content: ""; /* Tạo thêm hai hình gáy sách bằng CSS. */
+  position: absolute; /* Đặt hai hình dựa trên cuốn giữa. */
+  bottom: 0; /* Căn đáy ba cuốn lên cùng một hàng. */
+  width: 7px; /* Hai gáy bên hẹp hơn gáy giữa. */
+  height: 29px; /* Giới hạn chiều cao của hai cuốn bên. */
+  background: #648374; /* Dùng xanh nhẹ hơn để tách các cuốn. */
 }
 
-.intro h2 {
-  font-size: 1rem; /* Nhãn sách nổi bật nhỏ hơn tiêu đề danh mục. */
+.brand-mark::before {
+  left: -10px; /* Đặt gáy thứ nhất bên trái. */
 }
 
-.detail {
-  grid-template-columns: 220px 1fr; /* Ảnh rộng 220px, thông tin lấy phần ngang còn lại. */
-  margin-top: 12px; /* Tách khung chi tiết khỏi liên kết trở về. */
+.brand-mark::after {
+  right: -11px; /* Đặt gáy thứ ba bên phải. */
+  transform: rotate(-13deg); /* Nghiêng nhẹ một cuốn như dấu sách của bản cũ. */
 }
 
-.detail dl {
-  display: grid; /* Canh các nhãn và giá trị thành hai cột thống nhất. */
-  grid-template-columns: max-content 1fr; /* Cột nhãn vừa chữ, cột giá trị dùng phần còn lại. */
-  gap: 6px 16px; /* Khoảng cách giữa hàng là 6px, giữa cột là 16px. */
+.site-nav a,
+.user-nav a,
+.text-button,
+.staff-nav a {
+  padding-block: 7px; /* Tạo vùng bấm mà vẫn giữ đầu trang thoáng. */
+  font-size: 0.82rem; /* Giữ menu ở cỡ chữ nhỏ hơn logo. */
 }
 
-.detail dt {
-  font-weight: 600; /* Phân biệt tên thuộc tính với giá trị bên cạnh. */
+.site-nav a:hover,
+.site-nav .explore.router-link-exact-active,
+.user-nav a:hover,
+.staff-nav a.router-link-exact-active {
+  text-decoration: underline; /* Đánh dấu mục đang mở hoặc đang được trỏ chuột. */
+  text-underline-offset: 6px; /* Tạo khoảng giữa đường gạch và chữ. */
 }
 
-.detail dd {
-  margin: 0; /* Bỏ thụt lề mặc định để giá trị thẳng cột. */
+.text-button {
+  padding-inline: 0; /* Căn với các liên kết cạnh nút đăng xuất. */
+  border: 0; /* Cùng dáng chữ với liên kết điều hướng. */
+  background: transparent; /* Giữ nền thanh điều hướng. */
+  color: var(--ink); /* Đồng bộ với các mục menu khác. */
 }
 
-.panel,
-.book-card,
-table {
-  background: var(--surface); /* Dùng nền chung trước khi thêm các kiểu bố cục. */
-  border: 1px solid var(--line); /* Viền đặc 1px phân vùng trên nền trang. */
-  border-radius: 8px; /* Bo góc nhẹ cho khung nội dung. */
+.staff-nav {
+  padding-block: 10px; /* Tạo hàng thao tác dành cho nhân viên. */
+  border-bottom: 1px solid var(--line); /* Phân biệt hàng quản lý với nội dung bên dưới. */
 }
 
-.panel,
-.book-card {
-  padding: 14px; /* Tạo khoảng trống giữa mép khung và nội dung. */
+.hero,
+.detail,
+.auth-layout {
+  display: grid; /* Tạo hai cột chính bằng CSS Grid. */
+  gap: clamp(25px, 5vw, 70px); /* Giãn khoảng giữa hai cột theo kích thước màn hình. */
+  align-items: center; /* Căn hai vùng về giữa chiều dọc. */
+  padding-block: 48px; /* Tạo khoảng thở đầu và cuối khối. */
 }
 
-.panel {
-  margin-bottom: 16px; /* Tách biểu mẫu khỏi bảng hoặc khối nội dung kế tiếp. */
+.hero {
+  grid-template-columns: 1fr 1.08fr; /* Dành cột rộng hơn một chút cho sách nổi bật. */
 }
 
-.book-grid {
-  display: grid; /* Xếp các thẻ sách theo lưới dùng chung cho danh mục và gợi ý. */
-  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); /* Giữ bố cục cột rộng từ 145px kể cả khi kết quả chỉ có một cuốn. */
-  gap: 14px; /* Tạo khoảng trống giữa các thẻ cả dọc lẫn ngang. */
+.hero-copy h1,
+.page-heading h1,
+.auth-intro h1,
+.detail-copy h1 {
+  margin-top: 14px; /* Tách tiêu đề lớn khỏi dòng nhãn phía trên. */
 }
 
-.book-card a {
-  text-decoration: none; /* Phần bìa và tiêu đề cùng là liên kết chi tiết. */
+.hero-copy em {
+  color: var(--rust); /* Dùng đỏ đất cho cụm chữ cuối như bản cũ. */
+  font-style: normal; /* Giữ dáng chữ thẳng đồng nhất với phần còn lại. */
 }
 
-.book-card a:hover h3 {
-  text-decoration: underline; /* Gạch chân tên sách để báo có thể mở chi tiết. */
+.hero-copy .muted,
+.page-heading .muted,
+.auth-intro .muted,
+.detail-copy > .muted {
+  margin-top: 14px; /* Giữ lời giới thiệu sát khối tiêu đề. */
 }
 
-.book-card h3,
-.book-card p {
-  margin: 8px 0; /* Giữ tên, tác giả và số quyển gần nhau. */
+.text-link {
+  display: inline-flex; /* Đặt lời dẫn và mũi tên trên cùng một hàng. */
+  gap: 24px; /* Chừa khoảng trước mũi tên. */
+  margin-top: 24px; /* Tách đường dẫn khỏi đoạn giới thiệu. */
+  padding-bottom: 7px; /* Đặt đường gạch ở dưới chữ. */
+  border-bottom: 1px solid var(--line); /* Dấu liên kết dạng đường kẻ của giao diện cũ. */
+  color: var(--green); /* Dùng màu nhận diện cho hành động tìm sách. */
 }
 
-.book-card p {
-  font-size: 0.9rem; /* Thông tin phụ nhỏ hơn nội dung mặc định. */
+.featured {
+  display: block; /* Biến cả khối sách nổi bật thành một vùng bấm. */
+  padding: 22px 24px 15px; /* Đệm trên, hai bên và dưới theo thứ tự. */
+  border: 1px solid var(--line); /* Viền nhẹ quanh nền xanh nhạt. */
+  background: var(--sage); /* Giữ mảng xanh của khối nổi bật. */
+}
+
+.featured-body {
+  display: grid; /* Đặt bìa thật cạnh lời giới thiệu. */
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); /* Cột chữ rộng hơn cột bìa. */
+  gap: 24px; /* Tách phần bìa khỏi nội dung. */
+  align-items: center; /* Căn nội dung theo giữa bìa. */
+  margin-block: 12px 16px; /* Tách hàng nội dung khỏi nhãn và đường chân khối. */
+}
+
+.featured-body h2 {
+  margin-block: 9px; /* Đặt khoảng thở quanh tiêu đề sách nổi bật. */
+}
+
+.featured-author {
+  margin-top: 14px; /* Tách tên tác giả khỏi phần giới thiệu. */
+  font-size: 0.72rem; /* Giữ vai trò thông tin phụ. */
+}
+
+.featured-link {
+  display: flex; /* Đặt nhãn mở sách và mũi tên cạnh nhau. */
+  justify-content: flex-end; /* Căn hành động sang bên phải. */
+  gap: 12px; /* Chừa khoảng giữa chữ và mũi tên. */
+  padding-top: 9px; /* Tách liên kết khỏi đường viền. */
+  border-top: 1px solid var(--line); /* Đường kẻ phân tách chân thẻ. */
+  font-size: 0.76rem; /* Giữ chân thẻ gọn. */
 }
 
 .cover {
-  display: grid; /* Cho ảnh và dòng báo thiếu ảnh sử dụng cùng một khung. */
-  place-items: center; /* Căn nội dung vào giữa theo cả ngang và dọc. */
-  aspect-ratio: 2 / 3; /* Khung rộng hai phần và cao ba phần, tương tự bìa sách đứng. */
-  overflow: hidden; /* Giữ ảnh và nội dung trong ranh giới khung. */
-  background: #e9e5d9; /* Nền hiện trong khoảng trống hoặc khi tệp ảnh thiếu. */
-  text-align: center; /* Canh giữa nội dung thay thế khi ảnh lỗi. */
+  display: flex; /* Dùng cùng một khung căn giữa cho ảnh và dòng báo thiếu. */
+  align-items: center; /* Canh giữa theo chiều dọc. */
+  justify-content: center; /* Canh giữa theo chiều ngang. */
+  aspect-ratio: 4 / 5.4; /* Tạo vùng bìa đứng có tỷ lệ đồng đều cho danh mục. */
+  padding: 13%; /* Chừa viền nền trung tính quanh ảnh thật. */
+  background: #ecece4; /* Nền khung bìa theo giao diện ban đầu. */
+  color: var(--muted); /* Dùng chữ nhẹ khi hiện thông báo thiếu bìa. */
+  text-align: center; /* Căn giữa thông báo trong khung. */
+  font-size: 0.75rem; /* Giữ chú thích nhỏ hơn tên sách. */
 }
 
 .cover img {
-  width: 100%; /* Ảnh dùng toàn bộ chiều ngang của khung. */
-  height: 100%; /* Cho vùng hiển thị ảnh cao bằng khung bìa. */
-  object-fit: contain; /* Giữ tỷ lệ bản gốc để ảnh không méo hoặc mất viền. */
+  display: block; /* Bỏ khoảng chừa chân dòng của ảnh inline. */
+  width: 100%; /* Cấp trọn bề rộng vùng bìa cho ảnh. */
+  height: 100%; /* Giữ vùng ảnh cao bằng phần bên trong khung. */
+  object-fit: contain; /* Giữ tỷ lệ ảnh và thấy toàn bộ bìa. */
+  filter: drop-shadow(2px 5px 5px #283b333b); /* Bóng nhẹ tạo cảm giác bìa nằm trên nền giấy. */
 }
 
-.fields {
-  display: grid; /* Xếp các ô điền thành hàng và cột khi đủ chỗ. */
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); /* Ô rộng ít nhất 180px, phần chiều rộng còn lại chia đều. */
-  align-items: end; /* Căn đáy input và nút trên cùng một hàng. */
-  gap: 12px; /* Giữ khoảng trống giữa các nhóm nhãn và điều khiển. */
+.featured .cover {
+  padding: 4%; /* Để bìa nổi bật lớn hơn bìa trong danh mục. */
+  background: transparent; /* Dùng cùng nền xanh với khối cha. */
 }
 
-.full {
-  grid-column: 1 / -1; /* Kéo phần tử từ vạch đầu đến vạch cuối của lưới. */
+.featured .cover img {
+  transform: rotate(-5deg); /* Nghiêng tĩnh như cuốn sách đặt trên bàn ở bản gốc. */
 }
 
-.narrow {
-  max-width: 460px; /* Giới hạn chiều ngang biểu mẫu đăng nhập và đăng ký. */
+.section-rule {
+  border-top: 1px solid var(--line); /* Chia vùng bằng đường kẻ, giữ nền thoáng. */
+  padding-top: 32px; /* Tách đường kẻ khỏi tiêu đề. */
+  scroll-margin-top: 16px; /* Chừa lề đầu trang khi đi đến liên kết có dấu #. */
 }
 
-label {
-  display: grid; /* Đặt chữ nhãn phía trên trường nhập cùng nhóm. */
-  gap: 4px; /* Khoảng cách nhỏ giữa chữ nhãn và trường nhập. */
+.section-heading {
+  margin-bottom: 20px; /* Chừa khoảng giữa tên mục và dữ liệu bên dưới. */
 }
 
-.narrow label {
-  margin-bottom: 10px; /* Tách các mục trong biểu mẫu một cột. */
+.section-heading .eyebrow {
+  margin-bottom: 7px; /* Tách dòng nhãn nhỏ khỏi tiêu đề. */
+}
+
+.search-bar,
+.filter-row,
+.result-bar,
+.detail-stock {
+  display: flex; /* Xếp điều khiển hoặc thông tin theo hàng. */
+  align-items: center; /* Căn giữa chiều dọc. */
+  gap: 12px; /* Duy trì khoảng giữa các phần tử. */
+}
+
+.search-bar {
+  padding: 5px; /* Tạo lề mỏng quanh nút bên trong ô tìm sách. */
+  border: 1px solid var(--line); /* Bao cả ô nhập và nút thành một thanh. */
+  background: #fff; /* Nền sáng giống ô tìm kiếm của bản gốc. */
+}
+
+.filter-row,
+.result-bar {
+  flex-wrap: wrap; /* Để các điều khiển xuống hàng trên điện thoại. */
+  justify-content: space-between; /* Tách nhóm chính với phần còn sách hoặc tìm nhanh. */
+  border-bottom: 1px solid var(--line); /* Đường kẻ mảnh như hàng nhãn kệ cũ. */
+}
+
+.filter-row {
+  margin-top: 12px; /* Tách hàng bộ lọc khỏi thanh tìm kiếm. */
+}
+
+.result-bar {
+  margin-bottom: 18px; /* Tách kết quả đếm và điều khiển khỏi lưới sách. */
+  padding-block: 10px; /* Chừa khoảng dọc cho hàng chủ đề và sắp xếp. */
+  font-size: 0.78rem; /* Bộ lọc phụ nhỏ hơn phần tìm kiếm. */
+  color: var(--muted); /* Giữ trọng tâm vào lưới sách. */
+}
+
+.result-bar > p {
+  margin-right: auto; /* Đẩy các danh sách chọn về bên phải khi đủ chiều rộng. */
+}
+
+.tabs {
+  display: flex; /* Bố trí các kệ và mục công việc thành hàng. */
+  flex-wrap: wrap; /* Cho phép menu xuống hàng khi thiếu chỗ. */
+  gap: 5px 18px; /* Khoảng dọc nhỏ hơn khoảng giữa hai nhãn cạnh nhau. */
+}
+
+.tabs button,
+.tabs a {
+  padding: 11px 0; /* Chừa vùng bấm trên và dưới nhãn. */
+  border: 0; /* Giữ dạng nhãn thay vì nút có khung. */
+  border-bottom: 2px solid transparent; /* Dành sẵn chỗ cho đường đánh dấu mục chọn. */
+  background: transparent; /* Cùng nền với khu vực điều hướng. */
+  color: var(--muted); /* Mục chưa chọn dùng chữ nhẹ. */
+  font-size: 0.78rem; /* Thống nhất cỡ chữ với hàng bộ lọc. */
+}
+
+.tabs [aria-pressed="true"],
+.tabs a:hover {
+  border-color: var(--green); /* Gạch chân mục được chọn hoặc đang được trỏ. */
+  color: var(--green); /* Làm nhãn đang dùng đậm hơn phần còn lại. */
+}
+
+.inline-field,
+.check {
+  display: inline-flex; /* Đặt nhãn cạnh điều khiển trên cùng một hàng. */
+  align-items: center; /* Canh theo giữa ô nhập hoặc ô chọn. */
+  gap: 6px; /* Chừa khoảng giữa nhãn và điều khiển. */
 }
 
 .check {
-  display: flex; /* Đặt ô đánh dấu cạnh chữ. */
-  align-items: center; /* Canh dấu chọn theo giữa dòng chữ. */
-  gap: 6px; /* Tách ô đánh dấu khỏi chữ để dễ đọc. */
+  font-size: 0.8rem; /* Ngang cỡ chữ với các bộ lọc khác. */
 }
 
-input,
-select,
-textarea,
-button {
-  font: inherit; /* Các điều khiển dùng chung phông, cỡ chữ và chiều cao dòng. */
-  border: 1px solid var(--line); /* Viền nhất quán cho ô nhập và nút. */
-  border-radius: 5px; /* Bo góc vừa đủ để nhận ra phần tử tương tác. */
+.book-grid {
+  display: grid; /* Danh mục và sách cùng kệ dùng chung lưới. */
+  grid-template-columns: repeat(6, minmax(0, 1fr)); /* Sáu cột bằng nhau trên màn hình rộng. */
+  gap: 27px 22px; /* Hàng thẻ cần khoảng dọc rộng hơn khoảng giữa hai cột. */
+}
+
+.book-card {
+  min-width: 0; /* Cho tên và tác giả xuống dòng trong cột hẹp. */
+}
+
+.book-card .eyebrow {
+  margin-top: 15px; /* Tách nhãn chủ đề khỏi khung bìa. */
+  color: var(--muted); /* Giữ tên sách nổi hơn nhãn chủ đề. */
+  font-size: 0.61rem; /* Hạn chế nhãn dài chiếm chỗ của tên sách. */
+}
+
+.book-card h3 {
+  margin-block: 6px 4px; /* Giữ tiêu đề sát chủ đề và tác giả. */
+  font-size: 1.05rem; /* Cỡ chữ dễ đọc dưới từng cuốn. */
+}
+
+.book-card a:hover h3 {
+  text-decoration: underline; /* Báo rằng bìa và tên cùng mở trang chi tiết. */
+}
+
+.book-card .muted,
+.stock {
+  font-size: 0.76rem; /* Cỡ phụ cho tác giả và trạng thái còn sách. */
+}
+
+.stock {
+  display: inline-flex; /* Đặt chấm trạng thái và dòng chữ trên cùng một hàng. */
+  gap: 6px; /* Tách chấm màu ra khỏi chữ. */
+  align-items: center; /* Canh chấm màu ở giữa dòng. */
+  color: var(--green); /* Trạng thái còn sách dùng xanh. */
+}
+
+.stock::before {
+  content: ""; /* Tạo một chấm nhận biết trạng thái. */
+  width: 5px; /* Kích thước chấm theo chiều ngang. */
+  height: 5px; /* Cùng chiều cao để chấm tròn đều. */
+  border-radius: 50%; /* Bo tròn hoàn toàn chấm màu. */
+  background: currentColor; /* Lấy màu từ trạng thái đang hiển thị. */
+}
+
+.stock.unavailable {
+  color: var(--rust); /* Phân biệt hết sách bằng đỏ đất. */
+}
+
+.pager {
+  justify-content: center; /* Căn nhóm điều hướng trang ở giữa danh mục. */
+  margin-top: 24px; /* Tách phân trang khỏi hàng sách cuối. */
+}
+
+.reading-note,
+.site-footer {
+  display: flex; /* Căn nội dung hướng dẫn hoặc nhận diện theo hàng. */
+  align-items: center; /* Căn giữa các vùng theo chiều dọc. */
+  gap: 24px; /* Giữ khoảng cách giữa hai nội dung. */
+  border-top: 1px solid var(--line); /* Tiếp tục hệ thống đường kẻ mảnh. */
+}
+
+.reading-note {
+  margin-top: 44px; /* Tách khối hướng dẫn khỏi bảng sách. */
+  padding-block: 26px; /* Giữ khoảng trắng quanh nội dung hướng dẫn. */
+  border-bottom: 1px solid var(--line); /* Kết thúc vùng hướng dẫn bằng đường kẻ. */
+}
+
+.reading-note > strong {
+  flex-shrink: 0; /* Giữ cỡ số lớn khi cạnh đoạn văn. */
+  font-family: var(--serif); /* Dùng kiểu chữ của tiêu đề cho điểm nhấn số. */
+  font-size: clamp(2.5rem, 6vw, 4.4rem); /* Cho số lớn trên máy tính và co lại trên điện thoại. */
+  color: #7f8e7f; /* Xanh xám dịu của phần hướng dẫn bản cũ. */
+  line-height: 1; /* Giảm khoảng trắng bên trong số lớn. */
+}
+
+.site-footer {
+  justify-content: space-between; /* Đặt tên thư viện và thông tin đồ án về hai phía. */
+  flex-wrap: wrap; /* Cho hai phần xuống hàng trên màn hình hẹp. */
+  margin-top: 56px; /* Tách chân trang khỏi nội dung chính. */
+  padding-block: 26px 40px; /* Tạo đệm trên và dưới cho chân trang. */
+  color: var(--muted); /* Để chân trang nhẹ hơn nội dung chính. */
+  font-size: 0.76rem; /* Cỡ chữ phụ ở cuối trang. */
+}
+
+.site-footer a {
+  font-family: var(--serif); /* Nhắc lại nhận diện chữ của thư viện. */
+  font-size: 1.4rem; /* Tên thư viện nổi hơn mô tả phía dưới. */
+  color: var(--ink); /* Dùng màu chữ chính cho tên. */
+}
+
+.back-link {
+  display: inline-block; /* Cho liên kết trở về có lề riêng. */
+  margin-top: 24px; /* Tách điều hướng chi tiết khỏi đầu trang. */
+  color: var(--muted); /* Không cạnh tranh với tên sách. */
+  font-size: 0.8rem; /* Cỡ chữ nhỏ cho đường dẫn trở lại. */
+}
+
+.detail {
+  grid-template-columns: 0.9fr 1fr; /* Cột bìa và thông tin gần ngang nhau. */
+  align-items: start; /* Bắt đầu hai cột cùng cao độ. */
+  padding-top: 24px; /* Giữ bìa gần liên kết trở lại. */
+}
+
+.detail > .cover {
+  aspect-ratio: 1 / 1.13; /* Khung bìa chi tiết rộng hơn khung thẻ sách. */
+  padding: 15%; /* Tạo lề lớn quanh bìa như trang chi tiết cũ. */
+}
+
+.detail-copy {
+  padding-block: 14px; /* Hạ phần tiêu đề xuống nhẹ so với mép khung bìa. */
+}
+
+.detail-stock {
+  justify-content: space-between; /* Tách trạng thái và số lượng còn trên kệ. */
+  flex-wrap: wrap; /* Cho hai thông tin xuống hàng khi cần. */
+  margin-block: 18px; /* Tách hàng trạng thái khỏi tác giả và mô tả. */
+  padding-block: 10px; /* Chừa lề trong hàng có viền. */
+  border-block: 1px solid var(--line); /* Đường kẻ trên dưới giống thẻ thông tin cũ. */
+  color: var(--muted); /* Làm số lượng nhẹ hơn trạng thái. */
+  font-size: 0.76rem; /* Cỡ chữ phụ cho số lượng. */
+}
+
+.description {
+  color: var(--muted); /* Tách mô tả dài khỏi thông số và tên sách. */
+}
+
+.book-facts {
+  display: grid; /* Trình bày từng cặp nhãn và giá trị thành hai cột. */
+  grid-template-columns: 1fr 1fr; /* Chia đều không gian cho hai cột. */
+  gap: 12px 16px; /* Khoảng hàng nhỏ hơn khoảng cột. */
+  margin-block: 21px; /* Tách thông số khỏi đoạn giới thiệu và vị trí kệ. */
+}
+
+.book-facts dt {
+  color: var(--muted); /* Nhãn như Năm xuất bản dùng chữ phụ. */
+  font-size: 0.72rem; /* Nhãn nhỏ hơn giá trị ngay dưới nó. */
+}
+
+.book-facts dd {
+  margin: 3px 0 0; /* Bỏ thụt lề mặc định, chừa cách nhãn 3px. */
+}
+
+.notice {
+  padding: 12px 15px; /* Chừa khoảng quanh thông tin cần chú ý. */
+  border-left: 2px solid #95a392; /* Đánh dấu lề trái của khung thông báo. */
+  background: var(--sage); /* Cùng nền xanh với sách nổi bật. */
+}
+
+.shelf-location {
+  margin-bottom: 16px; /* Tách vị trí kệ khỏi hành động mượn. */
+}
+
+.shelf-location span {
+  display: block; /* Cho tên vị trí đứng dưới nhãn. */
+}
+
+.full-button {
+  width: 100%; /* Hành động chính chiếm trọn bề ngang cột. */
+  text-align: center; /* Căn nhãn ở giữa nút hoặc liên kết. */
+}
+
+.auth-layout {
+  grid-template-columns: 1fr minmax(0, 0.9fr); /* Lời chào bên trái và form bên phải như bản cũ. */
+  align-items: start; /* Biểu mẫu dài hơn vẫn bắt đầu ngang lời chào. */
+}
+
+.auth-intro .notice {
+  max-width: 380px; /* Giữ khối nhắc về thời hạn mượn vừa độ dài dòng. */
+  margin-top: 20px; /* Tách lưu ý khỏi lời giới thiệu. */
+}
+
+.panel {
+  padding: 20px; /* Tạo đệm giữa biểu mẫu và viền. */
+  border: 1px solid var(--line); /* Khung biểu mẫu giữ nét mảnh của thiết kế. */
+  background: #fffdf8; /* Dùng nền sáng hơn nền trang. */
+}
+
+.account-form {
+  display: grid; /* Xếp các trường đăng nhập và đăng ký theo một cột. */
+  gap: 12px; /* Tạo khoảng cách nhất quán giữa các trường. */
+}
+
+.form-foot {
+  text-align: center; /* Đặt liên kết đổi giữa đăng nhập và đăng ký dưới nút. */
+  color: var(--green); /* Dùng màu liên kết của thư viện. */
+  font-size: 0.8rem; /* Giữ vai trò hỗ trợ. */
+}
+
+.fields {
+  display: grid; /* Chia các trường quản lý và hồ sơ thành cột. */
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); /* Tự chia cột tùy chiều ngang form. */
+  align-items: end; /* Căn đáy các trường có nhãn dài ngắn khác nhau. */
+  gap: 13px; /* Tách các trường và nút giữa hàng. */
+  margin-block: 14px; /* Tách biểu mẫu khỏi tiêu đề hoặc bảng. */
+}
+
+.full {
+  grid-column: 1 / -1; /* Trải từ vạch đầu đến vạch cuối của lưới form. */
+}
+
+label {
+  display: grid; /* Đặt nhãn ở trên trường nhập cùng nhóm. */
+  gap: 4px; /* Tách nhãn khỏi ô nhập. */
+  font-size: 0.84rem; /* Các nhãn vừa đủ lớn trong form nhiều cột. */
 }
 
 input:not([type="checkbox"]),
 select,
 textarea {
-  min-width: 0; /* Cho điều khiển co theo cột khi màn hình hẹp. */
-  padding: 7px 8px; /* Chừa chỗ hai bên nội dung gõ. */
-  background: #fff; /* Nền trắng để ô nhập nổi trên panel. */
-  color: var(--ink); /* Chữ nhập cùng màu với nội dung trên trang. */
+  min-width: 0; /* Để điều khiển co theo vùng chứa. */
+  max-width: 100%; /* Giới hạn chiều rộng trong form hoặc bộ lọc. */
+  padding: 8px 10px; /* Cho nội dung nhập cách viền. */
+  border: 1px solid var(--line); /* Đồng nhất viền ô nhập. */
+  border-radius: 3px; /* Bo góc nhẹ để giữ kiểu dáng gọn. */
+  background: #fff; /* Phân biệt vùng nhập với nền form. */
+  color: var(--ink); /* Màu chữ dễ đọc trong ô nhập. */
+}
+
+.search-bar input {
+  flex: 1; /* Cho ô nhập nhận phần còn lại sau nút. */
+  border: 0; /* Dùng đường viền chung của cả thanh tìm kiếm. */
 }
 
 fieldset {
-  min-width: 0; /* Cho khung nhãn kệ co lại theo chiều rộng biểu mẫu. */
-  border: 1px solid var(--line); /* Nhóm các lựa chọn kệ bằng đường viền mảnh. */
+  min-width: 0; /* Cho nhóm nhãn kệ co theo form. */
+  border: 1px solid var(--line); /* Bao những ô đánh dấu thuộc cùng một nhóm. */
 }
 
-button {
-  padding: 7px 12px; /* Tạo vùng bấm rộng hơn chữ bên trong. */
-  background: var(--ink); /* Tô nền xanh cho thao tác chính. */
-  color: #fffdf7; /* Giữ nhãn nút sáng trên nền đậm. */
-  cursor: pointer; /* Con trỏ bàn tay báo đây là phần tử có thể bấm. */
+fieldset .check {
+  margin-right: 12px; /* Tách lựa chọn kệ đứng cạnh nhau. */
 }
 
-button.secondary {
-  background: var(--surface); /* Dùng nền sáng cho thao tác phụ như hủy hoặc từ chối. */
-  color: var(--ink); /* Đảo màu chữ để phù hợp nền sáng. */
+.page-heading {
+  padding-block: 35px 22px; /* Tách phần giới thiệu khỏi điều hướng và khối bên dưới. */
 }
 
-button:disabled {
-  opacity: 0.55; /* Giảm độ đậm khi không thể giao sách hoặc chuyển trang. */
-  cursor: default; /* Trả về con trỏ thường khi nút bị vô hiệu hóa. */
+.desk-summary {
+  display: grid; /* Chia khu tóm tắt thành ba số liệu và một lời nhắc. */
+  grid-template-columns: repeat(4, minmax(0, 1fr)); /* Bốn ô ngang nhau trên máy tính. */
+  margin-block: 24px; /* Tách các ô khỏi thông báo và bảng công việc. */
+  border-block: 1px solid var(--line); /* Tạo hai đường kẻ chung cho hàng số liệu. */
 }
 
-.pager {
-  justify-content: center; /* Căn hai nút và số trang vào giữa danh mục. */
-  margin-top: 16px; /* Tách bộ điều hướng khỏi hàng thẻ sách cuối. */
+.desk-summary > button,
+.desk-summary > p {
+  padding: 16px; /* Cho chữ và số thoáng trong từng ô. */
+  border: 0; /* Dùng đường kẻ chung thay khung nút. */
+  border-right: 1px solid var(--line); /* Chia ranh giới giữa hai ô. */
+  background: transparent; /* Giữ nền giấy ngà trong vùng thống kê. */
+  color: var(--ink); /* Cùng màu chữ như phần thân trang. */
+  text-align: left; /* Canh nhãn và số theo mép trái. */
+}
+
+.desk-summary > p {
+  font-size: 0.83rem; /* Giữ lời nhắc nhỏ hơn con số. */
+}
+
+.desk-summary > button[aria-pressed="true"] {
+  box-shadow: inset 0 -2px var(--green); /* Gạch chân ô đang chọn mà không đổi kích thước. */
+}
+
+.desk-summary button strong {
+  display: block; /* Đưa số xuống dòng riêng dưới nhãn. */
+  font-family: var(--serif); /* Dùng chữ có chân cho số liệu. */
+  font-size: 2.6rem; /* Làm số nổi bật như bản gốc. */
+  line-height: 1.2; /* Tách số khỏi nhãn dưới. */
+}
+
+.desk-toolbar,
+.manage-toolbar,
+.section-nav {
+  margin-bottom: 12px; /* Tách nhóm thao tác khỏi bảng hoặc hồ sơ. */
+}
+
+.section-nav {
+  border-bottom: 1px solid var(--line); /* Giữ nét của hàng điều hướng phiếu mượn. */
+}
+
+form#ho-so {
+  scroll-margin-top: 16px; /* Chừa lề khi nhảy tới thông tin bạn đọc. */
 }
 
 .table-scroll {
-  overflow-x: auto; /* Cho cuộn riêng bảng nếu các cột rộng hơn màn hình. */
+  overflow-x: auto; /* Cuộn riêng bảng khi nội dung rộng hơn màn hình. */
 }
 
 table {
-  width: 100%; /* Bảng dùng toàn bộ chiều ngang vùng chứa. */
-  border-spacing: 0; /* Bỏ khe mặc định giữa các ô. */
+  width: 100%; /* Bảng dùng toàn bộ chiều ngang vùng làm việc. */
+  border-collapse: collapse; /* Gộp đường kẻ giữa hai ô cạnh nhau. */
+  font-size: 0.84rem; /* Bảng dùng cỡ chữ vừa phải. */
 }
 
 th,
 td {
-  padding: 8px 10px; /* Tạo khoảng trống giữa chữ và mép ô. */
-  border-bottom: 1px solid var(--line); /* Tách từng hàng để dễ theo dõi. */
-  text-align: left; /* Căn tiêu đề cột và dữ liệu về cùng một phía. */
-  vertical-align: top; /* Canh hàng có thông tin nhiều dòng và nút từ đầu ô. */
+  padding: 12px 10px; /* Chừa khoảng trắng giữa dữ liệu và đường kẻ. */
+  border-bottom: 1px solid var(--line); /* Phân tách các hàng như bàn thủ thư cũ. */
+  text-align: left; /* Canh đầu cột và dữ liệu cùng một phía. */
+  vertical-align: middle; /* Giữ chữ và nút ở giữa chiều cao hàng. */
 }
 
 th {
-  background: #eeeadd; /* Tách hàng nhãn cột khỏi các hàng dữ liệu. */
+  background: #eef0e7; /* Nền xanh xám riêng cho hàng tiêu đề bảng. */
+  color: var(--muted); /* Nhãn cột nhẹ hơn dữ liệu. */
+  font-size: 0.7rem; /* Giữ cột nhỏ gọn. */
+  letter-spacing: 0.07em; /* Tách chữ để nhãn bảng rõ hơn. */
+  text-transform: uppercase; /* Lấy kiểu nhãn từ bàn thủ thư cũ. */
 }
 
-td p {
-  margin: 4px 0; /* Giữ lý do hoặc nhãn trạng thái sát ô tương ứng. */
+td button {
+  font-size: 0.76rem; /* Thu nhỏ nút để đặt được hai thao tác cạnh nhau. */
+}
+
+.empty,
+.error {
+  margin-block: 12px; /* Chừa khoảng dọc khi bảng chưa có dữ liệu hoặc lỗi. */
+  padding: 12px; /* Tạo vùng hiển thị rõ ràng dưới bộ lọc. */
+  border: 1px solid var(--line); /* Đánh dấu khung trạng thái. */
+}
+
+.empty {
+  color: var(--muted); /* Trạng thái trống dùng màu nhẹ. */
 }
 
 .error {
-  color: #963624; /* Dùng chữ đỏ nâu cho lỗi và lượt mượn quá hạn. */
+  color: var(--rust); /* Lỗi và nhắc quá hạn dùng đỏ đất. */
 }
 
-@media (max-width: 600px) {
-  .intro,
-  .detail {
-    grid-template-columns: 1fr; /* Xếp bìa và thông tin theo một cột trên màn hình hẹp. */
+strong.error {
+  padding: 0; /* Nhãn quá hạn trong bảng chỉ cần đổi màu chữ. */
+  border: 0; /* Tránh thêm khung lớn bên cạnh ngày. */
+}
+
+@media (max-width: 920px) {
+  .container {
+    width: calc(100% - 48px); /* Giảm lề ngang trên máy tính bảng. */
   }
 
-  .intro aside,
-  .detail .cover {
-    max-width: 180px; /* Giữ bìa đơn dưới kích thước vừa phải khi bố cục chuyển thành một cột. */
+  .book-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)); /* Giữ thẻ đủ rộng khi còn bốn cột. */
+  }
+
+}
+
+@media (max-width: 650px) {
+  .container {
+    width: calc(100% - 32px); /* Chừa 16px ở mỗi bên điện thoại. */
+  }
+
+  .site-header {
+    gap: 8px 14px; /* Thu khoảng cách để menu xuống hàng gọn. */
+    min-height: 0; /* Chiều cao do logo và các hàng menu quyết định. */
+  }
+
+  .site-nav {
+    order: 1; /* Đưa các mục chính xuống hàng riêng dưới logo và tài khoản. */
+    width: 100%; /* Dành đủ ngang cho các liên kết nội dung. */
+    gap: 14px; /* Chừa khoảng vừa đủ giữa ba mục chính. */
+  }
+
+  .hero,
+  .detail,
+  .auth-layout {
+    grid-template-columns: 1fr; /* Xếp bìa, nội dung và biểu mẫu theo một cột. */
+    padding-block: 30px; /* Thu khoảng trắng dọc trước khối nội dung. */
+  }
+
+  .featured {
+    padding: 14px; /* Giữ chữ và bìa thoáng bên trong màn hình hẹp. */
+  }
+
+  .featured-body {
+    gap: 16px; /* Tách bìa và chữ trong khung xanh. */
+  }
+
+  .featured-body h2 {
+    font-size: 1.35rem; /* Giúp tiêu đề dài vừa nửa cột cạnh bìa. */
+  }
+
+  .featured-body .muted {
+    font-size: 0.79rem; /* Giữ khoảng không cho bìa và lời giới thiệu. */
+  }
+
+  .book-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)); /* Hai thẻ mỗi hàng như danh mục bản cũ. */
+    gap: 21px 12px; /* Giảm khoảng giữa hai bìa cạnh nhau. */
+  }
+
+  .desk-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr)); /* Hai ô mỗi hàng để số vẫn dễ nhìn. */
+  }
+
+  .desk-summary > button,
+  .desk-summary > p {
+    border-bottom: 1px solid var(--line); /* Tách hai hàng số liệu trên màn hình nhỏ. */
+  }
+
+  .reading-note,
+  .site-footer {
+    gap: 12px; /* Giảm khoảng giữa chữ và các phần nhận diện trên điện thoại. */
   }
 }
