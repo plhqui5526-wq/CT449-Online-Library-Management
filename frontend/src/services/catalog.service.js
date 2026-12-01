@@ -1,25 +1,19 @@
 import { api } from "./api.js";
 
-// Gọi API lấy danh sách kệ.
 export async function getShelves() {
+  // Backend bọc danh sách kệ trong thuộc tính data của JSON.
   const { data } = await api.get("/shelves");
-
   return data.data;
 }
 
-// Lọc danh mục theo tham số tìm kiếm, sắp xếp và chia trang.
 export async function browseBooks(filters) {
+  // Axios chuyển từng trường trong params thành tham số URL, ví dụ ?q=mat+biec&page=1.
   const { data } = await api.get("/books", { params: filters });
-
   return data;
 }
 
-// Gọi API lấy chi tiết một cuốn sách theo mã trên URL.
-export async function getBook(id, signal) {
-  // Chèn mã sách đã mã hóa vào URL chi tiết. signal cho phép BookDetail hủy lần tải cũ khi đổi sách. data lấy JSON gồm sách hiện tại và danh sách gợi ý.
-  const { data } = await api.get(`/books/${encodeURIComponent(id)}`, {
-    signal,
-  });
-  // Trả JSON gồm đầu sách và danh sách gợi ý để BookDetail hiển thị.
+export async function getBook(id) {
+  // id lấy từ URL của Vue Router. JSON trả về gồm data là sách và related là các sách cùng kệ.
+  const { data } = await api.get(`/books/${id}`);
   return data;
 }

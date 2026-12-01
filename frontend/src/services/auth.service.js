@@ -1,50 +1,29 @@
 import { reactive } from "vue";
 import { api } from "./api.js";
 
-// reactive theo dõi các thuộc tính trên cả object, không cần .value cho từng trường.
-// Tạo trạng thái phiên dùng chung giữa menu, router và form.
-// Ban đầu user vắng và ready báo chưa hỏi máy chủ về cookie.
-export const auth = reactive({ user: null, ready: false });
+// App, router và các view cùng đọc tài khoản do backend trả về.
+export const auth = reactive({ user: null });
 
-// Lưu người dùng và đánh dấu lần đọc phiên đã hoàn tất.
-export function setUser(user) {
-  auth.user = user;
-  auth.ready = true;
-}
-
-// Đọc người dùng từ cookie qua API hoặc dùng trạng thái đã biết.
-// Nhận force. Force là biến bắt buộc frontend gọi API kiểm tra người dùng.
-export async function loadUser(force = false) {
-    if (auth.ready && !force) return auth.user;
-  // Hỏi server về tài khoản gắn với cookie hiện tại.
+export async function loadUser() {
+  // Cookie phiên được trình duyệt tự gửi. data là JSON { data: user } của Express.
   const { data } = await api.get("/auth/me");
-
-  setUser(data.data);
-
-  return auth.user;
+  auth.user = data.data;
 }
 
-// Tạo tài khoản độc giả và trả thông tin để mở phiên.
-export async function registerReader(profile) {
-  const { data } = await api.post("/auth/register", profile);
-
-  setUser(data.data);
-
-  return data.data;
+export async function registerReader(form) {
+  // Backend tạo độc giả, mở phiên và trả tài khoản độc giả trong data.data.
+  const { data } = await api.post("/auth/register", form);
+  auth.user = data.data;
 }
 
-// Đăng nhập và cập nhật thông tin tài khoản của phiên.
-export async function login(credentials) {
-  const { data } = await api.post("/auth/login", credentials);
-
-  setUser(data.data);
-
-  return data.data;
+export async function login(form) {
+  // form chứa tên, mật khẩu và vai trò đã chọn. Cập nhật giao diện sau khi backend xác nhận.
+  const { data } = await api.post("/auth/login", form);
+  auth.user = data.data;
 }
 
-// Kết thúc phiên và xóa trạng thái đăng nhập.
 export async function logout() {
+  // Gửi object JSON rỗng để middleware chấp nhận POST. Xóa tài khoản sau khi backend đóng phiên.
   await api.post("/auth/logout", {});
-
-  setUser(null);
+  auth.user = null;
 }
