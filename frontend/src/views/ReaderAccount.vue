@@ -58,17 +58,28 @@ async function cancelRequest(id) {
 </script>
 
 <template>
-  <h1>Tài khoản độc giả</h1>
+  <header class="page-heading">
+    <p class="eyebrow accent">Mục Lục / Thẻ bạn đọc</p>
+    <h1>Những trang đang đọc.</h1>
+    <p class="muted">Xem các yêu cầu mượn, hạn trả sách và thông tin bạn đọc.</p>
+  </header>
   <p v-if="error" class="error" role="alert">{{ error }}</p>
 
-  <form v-if="profile" class="panel fields" @submit.prevent="saveProfile">
+  <nav v-if="profile" class="tabs section-nav" aria-label="Phiếu mượn">
+    <RouterLink :to="{ path: '/tai-khoan', hash: '#yeu-cau' }">Yêu cầu của tôi</RouterLink>
+    <RouterLink :to="{ path: '/tai-khoan', hash: '#lich-su' }">Mượn và trả</RouterLink>
+    <RouterLink :to="{ path: '/tai-khoan', hash: '#ho-so' }">Thông tin bạn đọc</RouterLink>
+  </nav>
+
+  <form v-if="profile" id="ho-so" class="panel fields" @submit.prevent="saveProfile">
+    <h2 class="full">Thông tin bạn đọc</h2>
     <ReaderFields :form="profile" />
     <button type="submit">Lưu hồ sơ</button>
   </form>
 
-  <section v-if="profile">
-    <h2>Yêu cầu mượn</h2>
-    <p v-if="!activity.requests.length">Chưa có yêu cầu mượn.</p>
+  <section v-if="profile" id="yeu-cau" class="section-rule">
+    <header class="section-heading"><h2>Yêu cầu mượn</h2></header>
+    <p v-if="!activity.requests.length" class="empty">Chưa có yêu cầu mượn.</p>
     <div v-else class="table-scroll">
       <table>
         <thead><tr><th>Sách</th><th>Ngày gửi</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
@@ -83,8 +94,11 @@ async function cancelRequest(id) {
       </table>
     </div>
 
-    <h2>Lịch sử mượn và trả</h2>
-    <p v-if="!activity.loans.length">Chưa có lượt mượn.</p>
+  </section>
+
+  <section v-if="profile" id="lich-su" class="section-rule">
+    <header class="section-heading"><h2>Lịch sử mượn và trả</h2></header>
+    <p v-if="!activity.loans.length" class="empty">Chưa có lượt mượn.</p>
     <div v-else class="table-scroll">
       <table>
         <thead><tr><th>Sách</th><th>Ngày mượn</th><th>Hạn trả</th><th>Ngày trả</th></tr></thead>

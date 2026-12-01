@@ -143,11 +143,15 @@ async function archive(row) {
 </script>
 
 <template>
-  <h1>{{ title ? "Quản lý " + title.toLowerCase() : "Không tìm thấy mục quản lý" }}</h1>
+  <header class="page-heading">
+    <p class="eyebrow accent">Mục Lục / Quản lý thư viện</p>
+    <h1>{{ title ? title + "." : "Không tìm thấy mục quản lý" }}</h1>
+    <p v-if="title" class="muted">Xem và cập nhật thông tin {{ title.toLowerCase() }} trong thư viện.</p>
+  </header>
 
   <template v-if="title">
     <p v-if="error" class="error" role="alert">{{ error }}</p>
-    <div class="actions">
+    <div class="actions manage-toolbar">
       <input v-model="query" type="search" aria-label="Tìm bản ghi" placeholder="Tìm theo tên hoặc mã" />
       <!-- Độc giả do chính người dùng đăng ký, thủ thư chỉ chỉnh hồ sơ hiện có. -->
       <button v-if="kind !== 'readers'" @click="edit()">Thêm</button>
@@ -204,7 +208,7 @@ async function archive(row) {
       </div>
     </form>
 
-    <p v-if="!rows.length">Chưa có bản ghi phù hợp.</p>
+    <p v-if="!rows.length" class="empty">Chưa có bản ghi phù hợp.</p>
     <div v-else class="table-scroll">
       <table>
         <thead><tr><th>{{ title }}</th><th>Thông tin</th><th>Thao tác</th></tr></thead>

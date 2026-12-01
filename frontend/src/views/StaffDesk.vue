@@ -7,17 +7,28 @@ const mode = ref("pending");
 const query = ref("");
 const error = ref("");
 
-const rows = computed(() => {
-  // Chọn yêu cầu chờ, lượt đang mượn, quá hạn hoặc đã trả tùy mục người dùng đang xem.
-  const search = query.value.trim().toLowerCase();
-  const source = mode.value === "pending" ? activity.value.requests : activity.value.loans;
-  return source.filter((item) => {
-    if (mode.value === "pending" && item.TrangThai !== "CHO_XU_LY") return false;
-    if ((mode.value === "borrowing" || mode.value === "overdue") && item.ngayTra) return false;
-    if (mode.value === "returned" && !item.ngayTra) return false;
-    if (mode.value === "overdue" && (!item.ngayHenTra || new Date(item.ngayHenTra) >= new Date())) return false;
+// Chia dữ liệu theo trạng thái để số liệu tóm tắt và bảng dùng cùng một danh sách.
+const pending = computed(() => activity.value.requests.filter((item) => item.TrangThai === "CHO_XU_LY"));
+const borrowing = computed(() => activity.value.loans.filter((item) => !item.ngayTra));
+const overdue = computed(() => borrowing.value.filter((item) =>
+  item.ngayHenTra && new Date(item.ngayHenTra) < new Date(),
+));
 
-    // Tìm theo mã, tên độc giả hoặc tên sách trong bảng đang mở.
+const summary = computed(() => [
+  { mode: "pending", label: "Cần xem", count: pending.value.length, description: "yêu cầu đang chờ" },
+  { mode: "borrowing", label: "Đang lưu hành", count: borrowing.value.length, description: "quyển đang được mượn" },
+  { mode: "overdue", label: "Cần nhắc trả", count: overdue.value.length, description: "lượt đã quá hạn" },
+]);
+
+const rows = computed(() => {
+  let source = pending.value;
+  if (mode.value === "borrowing") source = borrowing.value;
+  if (mode.value === "overdue") source = overdue.value;
+  if (mode.value === "returned") source = activity.value.loans.filter((item) => item.ngayTra);
+
+  // Chỉ tìm theo từ khóa trong nhóm đang mở.
+  const search = query.value.trim().toLowerCase();
+  return source.filter((item) => {
     const name = [item.DocGia?.HoLot, item.DocGia?.Ten, item.maDocGia, item.Sach?.TenSach, item._id].join(" ");
     return name.toLowerCase().includes(search);
   });
@@ -60,21 +71,36 @@ onMounted(load);
 </script>
 
 <template>
-  <h1>Bàn thủ thư</h1>
-  <div class="panel fields">
-    <label>Danh sách
-      <select v-model="mode">
-        <option value="pending">Yêu cầu chờ</option>
-        <option value="borrowing">Đang mượn</option>
-        <option value="overdue">Quá hạn</option>
-        <option value="returned">Đã trả</option>
-      </select>
-    </label>
-    <label>Tìm độc giả hoặc sách <input v-model="query" type="search" /></label>
+  <header class="page-heading">
+    <p class="eyebrow accent">Mục Lục / Khu vực nhân viên</p>
+    <h1>Bàn thủ thư.</h1>
+    <p class="muted">Một nơi để theo dõi những cuốn sách đang đi và về.</p>
+  </header>
+
+  <p class="notice">Yêu cầu đang chờ chưa giữ chỗ. Chỉ xác nhận giao khi đã đưa sách cho độc giả.</p>
+
+  <!-- Các số liệu lấy từ cùng danh sách dùng cho bảng công việc. -->
+  <div class="desk-summary">
+    <button v-for="item in summary" :key="item.mode" type="button" :aria-pressed="mode === item.mode" @click="mode = item.mode">
+      <span class="eyebrow">{{ item.label }}</span>
+      <strong :class="{ accent: item.mode === 'overdue' }">{{ item.count }}</strong>
+      <span class="muted">{{ item.description }}</span>
+    </button>
+    <p>Giao hôm nay,<br /><strong>hẹn lại sau 14 ngày.</strong></p>
+  </div>
+
+  <div class="filter-row desk-toolbar">
+    <div class="tabs" aria-label="Danh sách công việc">
+      <button type="button" :aria-pressed="mode === 'pending'" @click="mode = 'pending'">Yêu cầu chờ</button>
+      <button type="button" :aria-pressed="mode === 'borrowing'" @click="mode = 'borrowing'">Đang mượn</button>
+      <button type="button" :aria-pressed="mode === 'overdue'" @click="mode = 'overdue'">Quá hạn</button>
+      <button type="button" :aria-pressed="mode === 'returned'" @click="mode = 'returned'">Đã trả</button>
+    </div>
+    <input v-model="query" type="search" aria-label="Tìm độc giả hoặc sách" placeholder="Tìm độc giả hoặc sách…" />
   </div>
 
   <p v-if="error" class="error" role="alert">{{ error }}</p>
-  <p v-else-if="!rows.length">Chưa có bản ghi phù hợp.</p>
+  <p v-else-if="!rows.length" class="empty">Chưa có bản ghi phù hợp.</p>
   <div v-else class="table-scroll">
     <table>
       <thead>

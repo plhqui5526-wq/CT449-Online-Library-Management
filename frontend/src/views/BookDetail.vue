@@ -35,37 +35,49 @@ async function requestBook() {
 </script>
 
 <template>
-  <RouterLink to="/">Về danh mục</RouterLink>
+  <RouterLink class="back-link" to="/">← Về danh mục</RouterLink>
   <p v-if="error" class="error" role="alert">{{ error }}</p>
 
-  <!-- Đợi có book trước khi đọc các thuộc tính sách. -->
-  <article v-if="book" class="detail panel">
+  <!-- Vùng bìa đứng riêng, còn tên sách và thao tác mượn ở cột nội dung. -->
+  <article v-if="book" class="detail">
     <BookCover :src="book.AnhBia" :title="book.TenSach" />
-    <div>
+    <div class="detail-copy">
+      <p v-if="book.ChuDe" class="eyebrow accent">{{ book.ChuDe }}</p>
       <h1>{{ book.TenSach }}</h1>
-      <p>{{ book["NguonGoc/TacGia"] }}</p>
-      <p>{{ book.LoiGioiThieu || book.MoTa }}</p>
-      <dl>
-        <dt>Nhà xuất bản</dt><dd>{{ book.NhaXuatBan?.TenNXB || "Chưa ghi" }}</dd>
-        <dt>Năm xuất bản</dt><dd>{{ book.NamXuatBan || "Chưa ghi" }}</dd>
-        <dt>Đơn giá</dt><dd>{{ book.DonGia.toLocaleString("vi-VN") }} đ</dd>
-        <dt>Vị trí kệ</dt><dd>{{ book.ViTriKe || "Chưa ghi" }}</dd>
-        <dt>Chủ đề</dt><dd>{{ book.ChuDe || "Chưa ghi" }}</dd>
-        <dt>Số quyển còn</dt><dd>{{ book.SoQuyenCon }} / {{ book.SoQuyen }}</dd>
-        <template v-if="book.ISBN">
-          <dt>ISBN</dt><dd>{{ book.ISBN }}</dd>
-        </template>
+      <p class="muted">{{ book["NguonGoc/TacGia"] }}</p>
+
+      <div class="detail-stock">
+        <span class="stock" :class="{ unavailable: book.SoQuyenCon <= 0 }">
+          {{ book.SoQuyenCon > 0 ? "Có thể mượn tại thư viện" : "Tạm hết tại thư viện" }}
+        </span>
+        <span>{{ book.SoQuyenCon }} / {{ book.SoQuyen }} quyển còn trên kệ</span>
+      </div>
+
+      <p class="description">{{ book.LoiGioiThieu || book.MoTa }}</p>
+      <dl class="book-facts">
+        <div><dt>Nhà xuất bản</dt><dd>{{ book.NhaXuatBan?.TenNXB || "Chưa ghi" }}</dd></div>
+        <div><dt>Năm xuất bản</dt><dd>{{ book.NamXuatBan || "Chưa ghi" }}</dd></div>
+        <div><dt>Đơn giá</dt><dd>{{ book.DonGia.toLocaleString("vi-VN") }} đ</dd></div>
+        <div><dt>Thời hạn mượn</dt><dd>14 ngày / lượt</dd></div>
+        <div v-if="book.ISBN"><dt>ISBN</dt><dd>{{ book.ISBN }}</dd></div>
       </dl>
 
-      <button v-if="auth.user?.role === 'reader'" :disabled="book.SoQuyenCon <= 0" @click="requestBook">
+      <p class="notice shelf-location">
+        <span class="eyebrow">Tìm sách tại</span>
+        <strong>{{ book.ViTriKe || "Chưa ghi vị trí" }}</strong>
+      </p>
+      <button v-if="auth.user?.role === 'reader'" class="full-button" :disabled="book.SoQuyenCon <= 0" @click="requestBook">
         Gửi yêu cầu mượn
       </button>
-      <RouterLink v-else-if="!auth.user" to="/dang-nhap">Đăng nhập để mượn sách</RouterLink>
+      <RouterLink v-else-if="!auth.user" class="button-link full-button" to="/dang-nhap">Đăng nhập để mượn sách</RouterLink>
     </div>
   </article>
 
-  <section v-if="related.length">
-    <h2>Sách cùng kệ</h2>
+  <section v-if="related.length" class="section-rule related">
+    <header class="section-heading">
+      <p class="eyebrow accent">Cùng một góc đọc</p>
+      <h2>Có thể bạn cũng muốn đọc</h2>
+    </header>
     <div class="book-grid">
       <BookCard v-for="item in related" :key="item._id" :book="item" />
     </div>

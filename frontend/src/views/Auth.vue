@@ -44,22 +44,36 @@ async function submit() {
 </script>
 
 <template>
-  <h1>{{ registering ? "Đăng ký độc giả" : "Đăng nhập" }}</h1>
+  <section class="auth-layout">
+    <header class="auth-intro">
+      <p class="eyebrow accent">Mục Lục / Thẻ bạn đọc</p>
+      <h1>{{ registering ? "Gặp nhau ở một trang sách." : "Chào bạn, lại gặp rồi." }}</h1>
+      <p class="muted">
+        {{ registering ? "Tạo tài khoản để gửi yêu cầu và theo dõi những cuốn sách đang mượn." : "Đăng nhập để gửi yêu cầu mượn và xem phiếu mượn của bạn." }}
+      </p>
+      <p class="notice"><strong>14 ngày</strong> cho mỗi lượt mượn. Tối đa 3 quyển cùng lúc.</p>
+    </header>
 
-  <form class="panel narrow" @submit.prevent="submit">
-    <!-- Tên được cắt khoảng trắng hai đầu. Mật khẩu giữ nguyên các ký tự đã nhập. -->
-    <label>Tên đăng nhập <input v-model.trim="form.username" autocomplete="username" required /></label>
-    <label>Mật khẩu
-      <input v-model="form.password" type="password" :autocomplete="registering ? 'new-password' : 'current-password'" required />
-    </label>
-    <ReaderFields v-if="registering" :form="form" />
-    <label v-else>Loại tài khoản
-      <select v-model="form.role">
-        <option value="reader">Độc giả</option>
-        <option value="staff">Nhân viên</option>
-      </select>
-    </label>
-    <p v-if="error" class="error" role="alert">{{ error }}</p>
-    <button type="submit">{{ registering ? "Đăng ký" : "Đăng nhập" }}</button>
-  </form>
+    <form class="panel account-form" @submit.prevent="submit">
+      <h2>{{ registering ? "Đăng ký độc giả" : "Đăng nhập" }}</h2>
+      <!-- Tên được cắt khoảng trắng hai đầu. Mật khẩu giữ nguyên các ký tự đã nhập. -->
+      <label>Tên đăng nhập <input v-model.trim="form.username" autocomplete="username" required /></label>
+      <label>Mật khẩu
+        <input v-model="form.password" type="password" :autocomplete="registering ? 'new-password' : 'current-password'" required />
+      </label>
+      <ReaderFields v-if="registering" :form="form" />
+      <label v-else>Loại tài khoản
+        <select v-model="form.role">
+          <option value="reader">Độc giả</option>
+          <option value="staff">Nhân viên</option>
+        </select>
+      </label>
+      <p v-if="error" class="error" role="alert">{{ error }}</p>
+      <button type="submit" class="full-button">{{ registering ? "Đăng ký" : "Đăng nhập" }}</button>
+      <p class="form-foot">
+        <RouterLink v-if="registering" to="/dang-nhap">Đã có tài khoản? Đăng nhập</RouterLink>
+        <RouterLink v-else to="/dang-ky">Chưa có tài khoản? Đăng ký độc giả</RouterLink>
+      </p>
+    </form>
+  </section>
 </template>
