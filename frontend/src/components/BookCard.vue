@@ -1,13 +1,18 @@
 <script setup>
-    defineProps({
-        book: Object,
-    });
+import BookCover from "./BookCover.vue";
+
+// Nhận một sách từ danh mục, sách nổi bật hoặc danh sách cùng kệ.
+defineProps(["book"]);
 </script>
 
 <template>
-    <div class="book-card">
-        <h3>{{ book.TenSach }}</h3>
-        <p>{{ book['NguonGoc/TacGia'] }}</p>
-        <p :class="{available: book.conLai > 0, unavailable: book.conLai === 0}">{{ book.conLai > 0 ? "Còn " + book.conLai + " quyền" : "Hết sách" }}</p>
-    </div>
+  <article class="book-card">
+    <!-- Dùng _id của MongoDB để mở đúng trang chi tiết. -->
+    <RouterLink :to="`/sach/${book._id}`">
+      <BookCover :src="book.AnhBia" :title="book.TenSach" />
+      <h3>{{ book.TenSach }}</h3>
+    </RouterLink>
+    <p>{{ book["NguonGoc/TacGia"] }}</p>
+    <p>{{ book.SoQuyenCon > 0 ? 'Còn ' + book.SoQuyenCon + ' quyển' : 'Hết sách' }}</p>
+  </article>
 </template>
