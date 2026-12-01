@@ -1,0 +1,105 @@
+<script setup>
+import { onMounted, ref } from "vue";
+import ReaderFields from "../components/ReaderFields.vue";
+import { api } from "../services/api.js";
+
+const profile = ref(null);
+const activity = ref({ requests: [], loans: [] });
+const error = ref("");
+
+// Đổi mã trạng thái lưu trong MongoDB thành nhãn dễ đọc trên trang.
+const status = {
+  CHO_XU_LY: "Đang chờ",
+  DA_THUC_HIEN: "Đã giao sách",
+  DA_HUY: "Đã hủy",
+  TU_CHOI: "Đã từ chối",
+};
+
+onMounted(async () => {
+  try {
+    // Chỉ đưa các trường có trong biểu mẫu vào dữ liệu PUT.
+    const { data } = await api.get("/me/profile");
+    const { HoLot, Ten, NgaySinh, Phai, DiaChi, DienThoai } = data.data;
+    // Ô nhập type=date nhận năm-tháng-ngày, nên lấy 10 ký tự đầu của ngày ISO.
+    profile.value = { HoLot, Ten, NgaySinh: NgaySinh.slice(0, 10), Phai: Phai || "", DiaChi, DienThoai };
+    await loadActivity();
+  } catch (e) {
+    error.value = e.response?.data?.message || "Không thể tải tài khoản.";
+  }
+});
+
+async function loadActivity() {
+  // Danh sách chỉ chứa hoạt động của độc giả nhận diện từ cookie.
+  const { data } = await api.get("/me/activity");
+  activity.value = data.data;
+}
+
+async function saveProfile() {
+  try {
+    // Gửi các trường người dùng vừa nhập. Backend kiểm tra và lưu hồ sơ.
+    const { data } = await api.put("/me/profile", profile.value);
+    alert(data.message);
+  } catch (e) {
+    alert(e.response?.data?.message || "Không thể lưu hồ sơ.");
+  }
+}
+
+async function cancelRequest(id) {
+  if (!confirm("Hủy yêu cầu mượn này?")) return;
+  try {
+    // Chỉ cần mã yêu cầu trên URL. Object rỗng giữ POST ở định dạng JSON.
+    const { data } = await api.post(`/me/requests/${id}/cancel`, {});
+    alert(data.message);
+    await loadActivity();
+  } catch (e) {
+    alert(e.response?.data?.message || "Không thể cập nhật yêu cầu.");
+  }
+}
+</script>
+
+<template>
+  <h1>Tài khoản độc giả</h1>
+  <p v-if="error" class="error" role="alert">{{ error }}</p>
+
+  <form v-if="profile" class="panel fields" @submit.prevent="saveProfile">
+    <ReaderFields :form="profile" />
+    <button type="submit">Lưu hồ sơ</button>
+  </form>
+
+  <section v-if="profile">
+    <h2>Yêu cầu mượn</h2>
+    <p v-if="!activity.requests.length">Chưa có yêu cầu mượn.</p>
+    <div v-else class="table-scroll">
+      <table>
+        <thead><tr><th>Sách</th><th>Ngày gửi</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+        <tbody>
+          <tr v-for="item in activity.requests" :key="item._id">
+            <td>{{ item.Sach?.TenSach || item.maSach }}</td>
+            <td>{{ new Date(item.NgayGui).toLocaleDateString("vi-VN") }}</td>
+            <td>{{ status[item.TrangThai] }}<p v-if="item.LyDoTuChoi">{{ item.LyDoTuChoi }}</p></td>
+            <td><button v-if="item.TrangThai === 'CHO_XU_LY'" @click="cancelRequest(item._id)">Hủy</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Lịch sử mượn và trả</h2>
+    <p v-if="!activity.loans.length">Chưa có lượt mượn.</p>
+    <div v-else class="table-scroll">
+      <table>
+        <thead><tr><th>Sách</th><th>Ngày mượn</th><th>Hạn trả</th><th>Ngày trả</th></tr></thead>
+        <tbody>
+          <tr v-for="loan in activity.loans" :key="loan._id">
+            <td>{{ loan.Sach?.TenSach || loan.maSach }}</td>
+            <td>{{ new Date(loan.ngayMuon).toLocaleDateString("vi-VN") }}</td>
+            <td>
+              {{ loan.ngayHenTra ? new Date(loan.ngayHenTra).toLocaleDateString("vi-VN") : "Chưa ghi" }}
+              <strong v-if="!loan.ngayTra && loan.ngayHenTra && new Date(loan.ngayHenTra) < new Date()" class="error">Quá hạn</strong>
+            </td>
+            <td>{{ loan.ngayTra ? new Date(loan.ngayTra).toLocaleDateString("vi-VN") : "Chưa trả" }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</template>
