@@ -3,7 +3,7 @@ const { Schema } = mongoose;
 
 const PhienDangNhapSchema = new Schema({
     TokenBam: { type: String, required: true, unique: true },
-    LoaiTaiKhoan: { type: String, enum: ["docgia", "nhanvien"], required: true },
+    LoaiTaiKhoan: { type: String, enum: ["reader", "staff"], required: true },
     chuThe: { type: String, required: true },
     HanHet: { type: Date, required: true },
 });

@@ -90,6 +90,8 @@ async function findSessionUser(token) {
     return employee ? { role: "staff", _id: employee._id, name: employee.hoTenNV } : null;
   }
 
+  if (session.LoaiTaiKhoan !== "reader") return null;
+
   const reader = await DocGia.findOne({ _id: session.chuThe, HoatDong: true });
   return reader ? { role: "reader", _id: reader._id, name: reader.HoLot + " " + reader.Ten } : null;
 }

@@ -47,7 +47,7 @@ async function submit() {
   <section class="auth-layout">
     <header class="auth-intro">
       <p class="eyebrow accent">Mục Lục / Thẻ bạn đọc</p>
-      <h1>{{ registering ? "Gặp nhau ở một trang sách." : "Chào bạn, lại gặp rồi." }}</h1>
+      <h1>{{ registering ? "Đăng ký tài khoản" : "Chào mừng bạn quay lại" }}</h1>
       <p class="muted">
         {{ registering ? "Tạo tài khoản để gửi yêu cầu và theo dõi những cuốn sách đang mượn." : "Đăng nhập để gửi yêu cầu mượn và xem phiếu mượn của bạn." }}
       </p>
