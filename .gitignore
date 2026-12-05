@@ -40,3 +40,6 @@ __screenshots__/
 
 #environment
 .env
+
+# Ảnh tải lên trong lúc sử dụng thư viện.
+/backend/uploads/
