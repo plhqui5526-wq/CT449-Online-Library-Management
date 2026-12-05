@@ -1,38 +1,23 @@
-# CT449-Online-Library-Management
+# Quí Quí
 
-This template should help get you started developing with Vue 3 in Vite.
+Website thư viện cho đồ án CT449. Khách có thể tra cứu sách. Độc giả có thể gửi yêu cầu mượn và theo dõi lượt mượn. Nhân viên xử lý giao, trả, gia hạn và quản lý dữ liệu thư viện.
 
-## Recommended IDE Setup
+## Chạy trên máy cá nhân
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+Mở MongoDB và dùng cấu hình trong `backend/.env`. Chạy backend trong cửa sổ PowerShell thứ nhất.
 
-## Recommended Browser Setup
-
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
-
-## Customize configuration
-
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
-
-```sh
+```powershell
+cd backend
 npm install
-```
-
-### Compile and Hot-Reload for Development
-
-```sh
 npm run dev
 ```
 
-### Compile and Minify for Production
+Từ thư mục gốc mở một cửa sổ PowerShell thứ hai để chạy frontend.
 
-```sh
-npm run build
+```powershell
+cd frontend
+npm install
+npm run dev
 ```
+
+Mở [Quí Quí](http://localhost:3001). Vite chuyển các đường dẫn `/api` và `/uploads/covers` đến Express ở cổng 3000. Xem [hướng dẫn dựng lại](REBUILD-GUIDE.md) để biết thứ tự xây dựng các chức năng.
