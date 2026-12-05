@@ -46,7 +46,7 @@ onMounted(async () => {
       <dl class="book-facts">
         <div><dt>Lượt giao sách</dt><dd>{{ report.period.borrowed }}</dd></div>
         <div><dt>Lượt trả sách</dt><dd>{{ report.period.returned }}</dd></div>
-        <div><dt>Tiền phạt đã xác định của lượt đã trả</dt><dd>{{ report.period.returnFine.toLocaleString("vi-VN") }} đ</dd></div>
+        <div><dt>Tiền phạt đã xác định của lượt đã kết thúc</dt><dd>{{ report.period.returnFine.toLocaleString("vi-VN") }} đ</dd></div>
       </dl>
       <h3>Sách được mượn nhiều nhất</h3>
       <p v-if="!report.ranking.length" class="empty">Chưa có lượt mượn trong kỳ.</p>

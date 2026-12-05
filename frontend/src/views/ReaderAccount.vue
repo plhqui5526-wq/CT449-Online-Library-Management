@@ -9,6 +9,7 @@ const activity = ref({ requests: [], loans: [] });
 const error = ref("");
 const favorites = ref([]);
 const favoritesError = ref("");
+const conditions = { BINH_THUONG: "Bình thường", HU_HONG: "Hư hỏng", MAT_SACH: "Mất sách" };
 
 // Đổi mã trạng thái lưu trong MongoDB thành nhãn dễ đọc trên trang.
 const status = {
@@ -130,7 +131,7 @@ async function cancelRequest(id) {
     <p v-if="!activity.loans.length" class="empty">Chưa có lượt mượn.</p>
     <div v-else class="table-scroll">
       <table>
-        <thead><tr><th>Sách</th><th>Ngày mượn</th><th>Hạn trả</th><th>Ngày trả</th><th>Trễ hạn và tiền phạt</th></tr></thead>
+        <thead><tr><th>Sách</th><th>Ngày mượn</th><th>Hạn trả</th><th>Kết thúc lượt</th><th>Trễ hạn và tiền phạt</th></tr></thead>
         <tbody>
           <tr v-for="loan in activity.loans" :key="loan._id">
             <td>{{ loan.Sach?.TenSach || loan.maSach }}</td>
@@ -140,13 +141,16 @@ async function cancelRequest(id) {
               <p v-if="loan.soLanGiaHan" class="muted">Đã gia hạn</p>
               <strong v-if="!loan.ngayTra && loan.ngayHenTra && new Date(loan.ngayHenTra) < new Date()" class="error">Quá hạn</strong>
             </td>
-            <td>{{ loan.ngayTra ? new Date(loan.ngayTra).toLocaleDateString("vi-VN") : "Chưa trả" }}</td>
             <td>
-              <template v-if="loan.soNgayTre">
-                {{ loan.soNgayTre }} ngày · {{ loan.tienPhat.toLocaleString("vi-VN") }} đ
-                <p v-if="loan.tienPhat" class="muted">{{ loan.ngayTra ? "Đã xác định" : "Tạm tính" }}</p>
-              </template>
-              <template v-else>—</template>
+              {{ loan.ngayTra ? new Date(loan.ngayTra).toLocaleDateString("vi-VN") : "Chưa kết thúc" }}
+              <p v-if="loan.ngayTra">{{ conditions[loan.TinhTrangTra] || "Đã trả" }}</p>
+            </td>
+            <td>
+              <p v-if="loan.soNgayTre">Trễ {{ loan.soNgayTre }} ngày</p>
+              {{ loan.tienPhat.toLocaleString("vi-VN") }} đ
+              <p v-if="loan.tienPhat" class="muted">
+                {{ loan.ngayTra ? (loan.DaDongPhat ? "Đã đóng" : "Chưa đóng") : "Tạm tính" }}
+              </p>
             </td>
           </tr>
         </tbody>

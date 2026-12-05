@@ -6,6 +6,10 @@ const activity = ref({ requests: [], loans: [] });
 const mode = ref("pending");
 const query = ref("");
 const error = ref("");
+const returnId = ref("");
+const condition = ref("BINH_THUONG");
+const paid = ref(false);
+const conditions = { BINH_THUONG: "Bình thường", HU_HONG: "Hư hỏng", MAT_SACH: "Mất sách" };
 
 // Chia dữ liệu theo trạng thái để số liệu tóm tắt và bảng dùng cùng một danh sách.
 const pending = computed(() => activity.value.requests.filter((item) => item.TrangThai === "CHO_XU_LY"));
@@ -53,11 +57,18 @@ async function save(path, body = {}) {
   try {
     // Các thao tác bàn thủ thư cùng dùng POST. Sau khi thành công, tải lại bảng.
     const { data } = await api.post(path, body);
+    returnId.value = "";
     alert(data.message);
     await load();
   } catch (e) {
     alert(e.response?.data?.message || "Không thể thực hiện thao tác.");
   }
+}
+
+function openReturn(id) {
+  returnId.value = id;
+  condition.value = "BINH_THUONG";
+  paid.value = false;
 }
 
 function reject(id) {
@@ -90,7 +101,7 @@ onMounted(load);
   </div>
 
   <div class="filter-row desk-toolbar">
-    <button type="button" class="secondary" :aria-pressed="mode === 'returned'" @click="mode = 'returned'">Đã trả</button>
+    <button type="button" class="secondary" :aria-pressed="mode === 'returned'" @click="mode = 'returned'">Đã kết thúc</button>
     <input v-model="query" type="search" aria-label="Tìm độc giả hoặc sách" placeholder="Tìm độc giả hoặc sách…" />
   </div>
 
@@ -102,7 +113,7 @@ onMounted(load);
         <tr>
           <th>Độc giả</th><th>Sách</th>
           <template v-if="mode === 'pending'"><th>Ngày gửi</th><th>Sách còn</th></template>
-          <template v-else><th>Ngày mượn</th><th>Hạn trả</th><th>Ngày trả</th><th>Nhân viên</th><th>Trễ hạn và tiền phạt</th></template>
+          <template v-else><th>Ngày mượn</th><th>Hạn trả</th><th>Kết thúc lượt</th><th>Nhân viên</th><th>Trễ hạn và tiền phạt</th></template>
           <th>Thao tác</th>
         </tr>
       </thead>
@@ -126,17 +137,20 @@ onMounted(load);
               {{ item.ngayHenTra ? new Date(item.ngayHenTra).toLocaleDateString("vi-VN") : "Chưa ghi" }}
               <p v-if="item.soLanGiaHan" class="muted">Đã gia hạn</p>
             </td>
-            <td>{{ item.ngayTra ? new Date(item.ngayTra).toLocaleDateString("vi-VN") : "Chưa trả" }}</td>
             <td>
-              Giao: {{ item.TenNhanVienGiao || "Chưa ghi nhận" }}
-              <p v-if="item.ngayTra">Nhận: {{ item.TenNhanVienNhan || "Chưa ghi nhận" }}</p>
+              {{ item.ngayTra ? new Date(item.ngayTra).toLocaleDateString("vi-VN") : "Chưa kết thúc" }}
+              <p v-if="item.ngayTra">{{ conditions[item.TinhTrangTra] || "Đã trả" }}</p>
             </td>
             <td>
-              <template v-if="item.soNgayTre">
-                {{ item.soNgayTre }} ngày · {{ item.tienPhat.toLocaleString("vi-VN") }} đ
-                <p v-if="item.tienPhat" class="muted">{{ item.ngayTra ? "Đã xác định" : "Tạm tính" }}</p>
-              </template>
-              <template v-else>—</template>
+              Giao: {{ item.TenNhanVienGiao || "Chưa ghi nhận" }}
+              <p v-if="item.ngayTra">Xử lý: {{ item.TenNhanVienNhan || "Chưa ghi nhận" }}</p>
+            </td>
+            <td>
+              <p v-if="item.soNgayTre">Trễ {{ item.soNgayTre }} ngày</p>
+              {{ item.tienPhat.toLocaleString("vi-VN") }} đ
+              <p v-if="item.tienPhat" class="muted">
+                {{ item.ngayTra ? (item.DaDongPhat ? "Đã thu" : "Chưa thu") : "Tạm tính" }}
+              </p>
             </td>
           </template>
           <td>
@@ -144,10 +158,26 @@ onMounted(load);
               <button :disabled="!(item.Sach?.SoQuyenCon > 0)" @click="save(`/staff/requests/${item._id}/handoff`)">Giao sách</button>
               <button class="secondary" @click="reject(item._id)">Từ chối</button>
             </div>
+            <form v-else-if="!item.ngayTra && returnId === item._id"
+              @submit.prevent="save(`/staff/loans/${item._id}/return`, { TinhTrangTra: condition, DaDongPhat: paid })">
+              <label>
+                Tình trạng sách
+                <select v-model="condition">
+                  <option v-for="(label, value) in conditions" :key="value" :value="value">{{ label }}</option>
+                </select>
+              </label>
+              <label><input v-model="paid" type="checkbox" /> Đã thu tiền phạt</label>
+              <div class="actions">
+                <button type="submit">Xác nhận</button>
+                <button type="button" class="secondary" @click="returnId = ''">Hủy</button>
+              </div>
+            </form>
             <div v-else-if="!item.ngayTra" class="actions">
-              <button @click="save(`/staff/loans/${item._id}/return`)">Nhận trả</button>
+              <button @click="openReturn(item._id)">Xử lý trả sách</button>
               <button v-if="item.CoTheGiaHan" class="secondary" @click="save(`/staff/loans/${item._id}/renew`)">Gia hạn</button>
             </div>
+            <button v-else-if="item.tienPhat > 0 && !item.DaDongPhat" class="secondary"
+              @click="save(`/staff/loans/${item._id}/fine-paid`)">Xác nhận đã thu</button>
           </td>
         </tr>
       </tbody>
