@@ -35,15 +35,17 @@ async function employeeData(body = {}, creating) {
 
 // Tạo nhân viên từ payload do controller nhận từ biểu mẫu. Schema kiểm tra các trường bắt buộc.
 async function createEmployee(body) {
-  await NhanVien.create(await employeeData(body));
+  await NhanVien.create(await employeeData(body, true));
 }
 
 // Sửa bản ghi có _id lấy từ URL quản lý nhân viên.
 async function updateEmployee(_id, body) {
   const data = await employeeData(body);
-  if (!Object.keys(data).length) throw new ApiError(400, "Vui lòng gửi thông tin cần cập nhật.");
-  const result = await NhanVien.updateOne({ _id }, data, { runValidators: true });
-  if (!result.matchedCount) throw new ApiError(404, "Không tìm thấy nhân viên.");
+  const employee = await NhanVien.findById(_id);
+  if (!employee) throw new ApiError(404, "Không tìm thấy nhân viên.");
+
+  for (const field in data) employee[field] = data[field];
+  await employee.save();
 }
 
 module.exports = { listEmployees, createEmployee, updateEmployee };

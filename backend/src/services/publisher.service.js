@@ -30,13 +30,11 @@ function createPublisher(body) {
 // Cập nhật thông tin nhà xuất bản theo mã đang chỉnh sửa.
 async function updatePublisher(_id, body) {
   const data = publisherData(body, false);
-  const publisher = await NhaXuatBan.findOneAndUpdate(
-    { _id, NgungSuDung: false }, data, { returnDocument: "after", runValidators: true },
-  );
-
-  if (!publisher) throw new ApiError(404, "Không tìm thấy nhà xuất bản đang sử dụng.");
-
-  return publisher;
+  const publisher = await NhaXuatBan.findById(_id);
+  if (!publisher || publisher.NgungSuDung) throw new ApiError(404, "Không tìm thấy nhà xuất bản đang sử dụng.");
+  if (data.TenNXB !== undefined) publisher.TenNXB = data.TenNXB;
+  if (data.DiaChi !== undefined) publisher.DiaChi = data.DiaChi;
+  return publisher.save();
 }
 
 // Ngừng cho chọn nhà xuất bản khi không còn sách đang hiển thị.

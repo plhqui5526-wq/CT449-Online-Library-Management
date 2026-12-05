@@ -1,10 +1,10 @@
 const { ApiError } = require("../lib/errors.js");
 const { findSessionUser } = require("../services/auth.service.js");
 
-// Lưu “mucluc_session” vào cookieName để giữ tên cookie của Mục Lục trong auth.js.
+// Cả đăng nhập, đọc phiên và đăng xuất dùng chung tên cookie này.
 const cookieName = "hq_session";
 
-// Đọc mã phiên của Mục Lục từ header Cookie.
+// Đọc mã phiên từ header Cookie mà trình duyệt gửi kèm.
 function readToken(req) {
   // req.headers.cookie là chuỗi cookie trình duyệt gửi cùng request.
   // Dùng chuỗi rỗng khi header vắng, rồi split theo dấu chấm phẩy để kiểm tra từng cookie.
