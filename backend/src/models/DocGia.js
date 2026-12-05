@@ -11,6 +11,7 @@ const DocGiaSchema = new Schema({
   TenDangNhap: { type: String, trim: true, lowercase: true },
   MatKhauBam: { type: String, select: false },
   HoatDong: { type: Boolean, default: true },
+  SachYeuThich: [{ type: Schema.Types.ObjectId, ref: "Sach" }],
 });
 
 DocGiaSchema.index({ TenDangNhap: 1 }, { unique: true, sparse: true });

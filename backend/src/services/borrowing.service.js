@@ -1,11 +1,41 @@
 const { ApiError } = require("../lib/errors.js");
 const DocGia = require("../models/DocGia.js");
+const NhanVien = require("../models/NhanVien.js");
 const Sach = require("../models/Sach.js");
 const YeuCauMuon = require("../models/YeuCauMuon.js");
 const TheoDoiMuonSach = require("../models/TheoDoiMuonSach.js");
 
+const day = 24 * 60 * 60 * 1000;
+// So sánh theo ngày giao để giữ điều kiện cũ cho những lượt đã bắt đầu trước mốc này.
+const policyStart = new Date("2026-12-02T11:37:28+07:00");
+const dailyFine = 5000;
+
+function loanPenalty(loan, now) {
+  if (!loan.ngayHenTra) return { soNgayTre: 0, tienPhat: 0 };
+  // Lượt đã trả dừng tính ở ngày nhận trả. Lượt còn mở tính đến lúc đọc.
+  const end = loan.ngayTra || now;
+  const soNgayTre = Math.max(0, Math.ceil((end - loan.ngayHenTra) / day));
+  const tienPhat = loan.ngayMuon >= policyStart ? soNgayTre * dailyFine : 0;
+  return { soNgayTre, tienPhat };
+}
+
+function banEnd(returnedAt) {
+  // Dịch giờ sang Việt Nam trước khi lấy ngày/tháng bằng các hàm UTC.
+  const offset = 7 * 60 * 60 * 1000;
+  const local = new Date(returnedAt.getTime() + offset);
+  const year = local.getUTCFullYear();
+  const month = local.getUTCMonth() + 3;
+  const date = local.getUTCDate();
+  // Ngày 0 của tháng sau là ngày cuối tháng đích, kể cả tháng 2.
+  const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  local.setUTCDate(1);
+  local.setUTCMonth(month, Math.min(date, lastDay));
+  return new Date(local.getTime() - offset);
+}
+
 // Trả object requests và loans cho trang độc giả hoặc bàn thủ thư.
 async function activity(readerId) {
+  const now = new Date();
   const filter = {};
   if (readerId) filter.maDocGia = readerId;
   // sort -1 đưa yêu cầu gửi mới nhất lên trước.
@@ -14,6 +44,7 @@ async function activity(readerId) {
 
   const requests = [];
   const loans = [];
+  let camMuonDenNgay = null;
 
   for (const request of requestDocuments) {
     const row = await activityRow(request);
@@ -25,13 +56,44 @@ async function activity(readerId) {
   }
 
   for (const loan of loanDocuments) {
-    loans.push(await activityRow(loan));
+    const row = await activityRow(loan);
+    const penalty = loanPenalty(loan, now);
+    row.soNgayTre = penalty.soNgayTre;
+    row.tienPhat = penalty.tienPhat;
+    if (readerId) {
+      if (loan.camMuonDenNgay > now && (!camMuonDenNgay || loan.camMuonDenNgay > camMuonDenNgay)) {
+        camMuonDenNgay = loan.camMuonDenNgay;
+      }
+      delete row.maNhanVienGiao;
+      delete row.maNhanVienNhan;
+    } else {
+      if (loan.maYeuCauMuon) {
+        for (const request of requests) {
+          if (!request._id.equals(loan.maYeuCauMuon)) continue;
+          row.YeuCauGoc = { _id: request._id, NgayGui: request.NgayGui, TrangThai: request.TrangThai };
+          break;
+        }
+      }
+
+      row.CoTheGiaHan = false;
+      if (!loan.ngayTra && loan.ngayHenTra && loan.ngayHenTra >= now && !loan.soLanGiaHan) {
+        row.CoTheGiaHan = true;
+      }
+      if (loan.maNhanVienGiao) {
+        const employee = await NhanVien.findById(loan.maNhanVienGiao).select("hoTenNV");
+        if (employee) row.TenNhanVienGiao = employee.hoTenNV;
+      }
+      if (loan.maNhanVienNhan) {
+        const employee = await NhanVien.findById(loan.maNhanVienNhan).select("hoTenNV");
+        if (employee) row.TenNhanVienNhan = employee.hoTenNV;
+      }
+    }
+    loans.push(row);
   }
 
-  return { requests, loans };
+  return { requests, loans, camMuonDenNgay };
 }
 
-// Ghép họ tên độc giả, tên sách và tác giả vào một dòng hoạt động.
 async function activityRow(document) {
   const row = document.toObject();
   row.DocGia = await DocGia.findById(row.maDocGia).select("HoLot Ten");
@@ -47,10 +109,19 @@ async function checkReader(maDocGia) {
   const reader = await DocGia.findOne({ _id: maDocGia, HoatDong: true });
   if (!reader) throw new ApiError(404, "Không tìm thấy độc giả đang sử dụng.");
 
+  const now = new Date();
+  // Lấy mốc cấm muộn nhất nếu có nhiều cuốn được trả trễ vào các ngày khác nhau.
+  const ban = await TheoDoiMuonSach.findOne({ maDocGia, camMuonDenNgay: { $gt: now } })
+    .sort({ camMuonDenNgay: -1 }).select("camMuonDenNgay");
+  if (ban) {
+    const end = ban.camMuonDenNgay.toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
+    throw new ApiError(409, "Bạn đang bị cấm mượn do trả sách trễ hạn, đến " + end + ".");
+  }
+
   const borrowed = await TheoDoiMuonSach.countDocuments({ maDocGia, ngayTra: null });
   if (borrowed >= 3) throw new ApiError(409, "Bạn đã mượn đủ 3 quyển.");
 
-  if (await TheoDoiMuonSach.findOne({ maDocGia, ngayTra: null, ngayHenTra: { $lt: new Date() } })) {
+  if (await TheoDoiMuonSach.findOne({ maDocGia, ngayTra: null, ngayHenTra: { $lt: now } })) {
     throw new ApiError(409, "Hãy trả sách quá hạn trước khi mượn thêm.");
   }
 }
@@ -98,8 +169,7 @@ async function reject(_id, LyDoTuChoi) {
   if (!request) throw new ApiError(409, "Không tìm thấy yêu cầu đang chờ từ chối.");
 }
 
-// Tạo lượt mượn và đánh dấu yêu cầu đã được giao.
-async function handoff(_id) {
+async function handoff(_id, maNhanVienGiao) {
   const request = await YeuCauMuon.findOne({ _id, TrangThai: "CHO_XU_LY" });
   if (!request) throw new ApiError(409, "Không tìm thấy yêu cầu đang chờ giao sách.");
 
@@ -116,17 +186,16 @@ async function handoff(_id) {
   const now = new Date();
   const loan = await TheoDoiMuonSach.create({
     // Dùng now làm ngày giao, rồi cộng 14 ngày quy đổi ra mili giây vào getTime() để tạo ngày hẹn trả.
-    maDocGia, maSach, ngayMuon: now, ngayHenTra: new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000),
+    maDocGia, maSach, maYeuCauMuon: request._id, maNhanVienGiao,
+    ngayMuon: now, ngayHenTra: new Date(now.getTime() + 14 * day),
   });
 
+  // Chỉ xóa lượt vừa tạo khi MongoDB xác nhận yêu cầu chưa được đổi trạng thái.
   const result = await YeuCauMuon.updateOne(
     { _id, TrangThai: "CHO_XU_LY" },
     { TrangThai: "DA_THUC_HIEN" },
   );
-
-  // modifiedCount là số document đổi trạng thái.
-  // Khi bằng 0, yêu cầu đã không còn khớp điều kiện đang chờ, nên cần xử lý lượt vừa tạo trước khi báo xung đột.
-  if (!result.modifiedCount) {
+  if (result.modifiedCount === 0) {
     // Xóa đúng lượt vừa tạo nếu lượt đó vẫn chưa có ngày trả.
     // Đây là bước bù khi không thể đổi yêu cầu sang đã giao.
     await TheoDoiMuonSach.deleteOne({ _id: loan._id, ngayTra: null });
@@ -137,13 +206,38 @@ async function handoff(_id) {
   return loan._id;
 }
 
-// Ghi thời điểm nhận trả vào lượt mượn.
-async function receiveReturn(_id) {
-  const loan = await TheoDoiMuonSach.findOneAndUpdate(
-    { _id, ngayTra: null }, { ngayTra: new Date() },
-  );
+async function renew(_id) {
+  const loan = await TheoDoiMuonSach.findById(_id);
+  const now = new Date();
+  if (!loan || loan.ngayTra || !loan.ngayHenTra || loan.ngayHenTra < now || loan.soLanGiaHan) {
+    throw new ApiError(409, "Chỉ gia hạn một lần cho lượt chưa trả và chưa quá hạn.");
+  }
 
-  if (!loan) throw new ApiError(409, "Không tìm thấy lượt mượn chưa trả.");
+  loan.ngayHenTra = new Date(loan.ngayHenTra.getTime() + 7 * day);
+  loan.soLanGiaHan = 1;
+  await loan.save();
+  return loan.ngayHenTra;
+}
+
+async function receiveReturn(_id, maNhanVienNhan) {
+  const loan = await TheoDoiMuonSach.findById(_id);
+  if (!loan || loan.ngayTra) throw new ApiError(409, "Không tìm thấy lượt mượn chưa trả.");
+
+  loan.ngayTra = new Date();
+  loan.maNhanVienNhan = maNhanVienNhan;
+  // Chỉ cấm mượn sau khi trả trễ nếu lượt này thuộc chính sách mới.
+  if (loan.ngayMuon >= policyStart && loan.ngayHenTra && loan.ngayTra > loan.ngayHenTra) {
+    loan.camMuonDenNgay = banEnd(loan.ngayTra);
+  }
+  await loan.save();
+
+  const penalty = loanPenalty(loan, loan.ngayTra);
+  return {
+    ngayTra: loan.ngayTra,
+    soNgayTre: penalty.soNgayTre,
+    tienPhat: penalty.tienPhat,
+    camMuonDenNgay: loan.camMuonDenNgay || null,
+  };
 }
 
 async function ensureNoOpenBorrowing(filter) {
@@ -156,4 +250,4 @@ async function ensureNoOpenBorrowing(filter) {
   }
 }
 
-module.exports = { activity, createRequest, cancel, reject, handoff, receiveReturn, ensureNoOpenBorrowing };
+module.exports = { activity, createRequest, cancel, reject, handoff, renew, receiveReturn, ensureNoOpenBorrowing, loanPenalty };

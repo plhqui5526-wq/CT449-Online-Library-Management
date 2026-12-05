@@ -1,78 +1,114 @@
 const { normalizeSearch } = require("../../../shared/search.js");
+const { isObjectIdOrHexString } = require("mongoose");
 const NhaXuatBan = require("../models/NhaXuatBan.js");
 const Sach = require("../models/Sach.js");
 const TheoDoiMuonSach = require("../models/TheoDoiMuonSach.js");
+const NganSach = require("../models/NganSach.js");
+const KeSach = require("../models/KeSach.js");
+const KhuSach = require("../models/KhuSach.js");
+const ChuDeSach = require("../models/ChuDeSach.js");
+const KeChuDe = require("../models/KeChuDe.js");
+const NguoiDongGop = require("../models/NguoiDongGop.js");
+const { roles } = require("../models/DongGopSach.js");
 const { ApiError } = require("../lib/errors.js");
 const { ensureNoOpenBorrowing } = require("./borrowing.service.js");
 
-// Trả về sách còn số lượng.
-async function withStock(document) {
-  const book = document.toObject();
-  const borrowed = await TheoDoiMuonSach.countDocuments({ maSach: book._id, ngayTra: null });
-  book.SoQuyenCon = book.SoQuyen - borrowed;
-  return book;
+// Mã ngăn nằm trong sách, mã kệ nằm trong ngăn và mã khu nằm trong kệ.
+async function readLocation(binId) {
+  const bin = await NganSach.findById(binId);
+  if (!bin) return null;
+  const rack = await KeSach.findById(bin.maKeSach);
+  if (!rack) return null;
+  const area = await KhuSach.findById(rack.maKhuSach);
+  if (!area) return null;
+
+  const rackNumber = String(rack.SoKe).padStart(2, "0");
+  return "Khu " + area.MaKhu + " · Kệ " + rackNumber + " · Ngăn " + bin.SoNgan;
 }
 
+async function readBooks(documents, includeLocation = false) {
+  const books = [];
+  for (const document of documents) {
+    // Thêm thông tin hiển thị vào object gửi cho Vue, giữ mã tham chiếu trong sách.
+    const book = document.toObject();
+    book.NhaXuatBan = await NhaXuatBan.findById(book.maNXB).select("TenNXB");
+    delete book.ChuDe;
+    if (book.maChuDeSach) {
+      const subject = await ChuDeSach.findById(book.maChuDeSach);
+      if (subject && subject.DangSuDung !== false) book.ChuDe = subject.TenChuDe;
+    }
 
-// Lọc danh mục theo tham số tìm kiếm, sắp xếp và chia trang.
-// Nhận giá trị tìm kiếm hoặc tham số URL.
+    delete book.ViTriKe;
+    if (includeLocation && book.maNganSach) {
+      book.ViTriKe = await readLocation(book.maNganSach);
+    }
+    for (const row of book.DongGopSach) {
+      const person = await NguoiDongGop.findById(row.maNguoiDongGop);
+      if (!person) continue;
+      row.TenHienThi = person.TenHienThi;
+      if (row.LaChinh) book["NguonGoc/TacGia"] = person.TenHienThi;
+    }
+
+    const borrowed = await TheoDoiMuonSach.countDocuments({ maSach: book._id, ngayTra: null });
+    book.SoQuyenCon = book.SoQuyen - borrowed;
+    books.push(book);
+  }
+  return books;
+}
+
 async function browseBooks(query) {
   // Tách bộ lọc từ req.query. q là từ khóa, shelf là mã kệ, available là cờ tồn kho, category là chủ đề, sort là kiểu sắp xếp và page là số trang.
   // Dấu = đặt mặc định riêng cho trường bị thiếu.
-  const { q = "", shelf = "tat-ca", available, category, sort = "title-asc", page = 1 } = query;
+  const shelf = query.shelf === undefined ? "tat-ca" : query.shelf;
+  const sort = query.sort === undefined ? "title-asc" : query.sort;
 
-  //Tìm những sách còn hiển thị và sắp tên tăng dần
-  const documents = await Sach.find({ DangHienThi: true }).sort({ TenSach: 1 });
-
-  
-  const books = [];
-
-  for (const document of documents) {
-    const book = await withStock(document);
-    // Gắn vào dữ liệu trả về để frontend đọc tên thay vì chỉ nhìn mã.
-    book.NhaXuatBan = await NhaXuatBan.findById(book.maNXB).select("TenNXB");
-    books.push(book);
+  const recent = query.new === "true";
+  const bookFilter = { DangHienThi: true };
+  if (recent) {
+    const now = Date.now();
+    // Sách cũ thiếu NgayThem không khớp khoảng ngày này.
+    bookFilter.NgayThem = { $gte: new Date(now - 72 * 60 * 60 * 1000), $lte: new Date(now) };
+  }
+  // Thứ tự này giữ cuốn nổi bật mặc định và thứ tự khi các giá trị sắp xếp bằng nhau.
+  const documents = await Sach.find(bookFilter).sort({ TenSach: 1 });
+  const books = await readBooks(documents);
+  const subjects = await ChuDeSach.find({ DangSuDung: true });
+  const categories = [];
+  for (const subject of subjects) categories.push(subject.TenChuDe);
+  categories.sort((a, b) => a.localeCompare(b, "vi"));
+  let shelfIsVisible = shelf === "tat-ca";
+  if (!shelfIsVisible && typeof shelf === "string") {
+    const visibleShelf = await KeChuDe.exists({ MaKe: shelf, DangHienThi: true });
+    shelfIsVisible = Boolean(visibleShelf);
   }
 
   // Đổi từ khóa q từ URL thành dạng chữ thường không dấu để so với thông tin sách cùng cách chuẩn hóa.
-  const search = normalizeSearch(q);
+  const search = normalizeSearch(query.q ?? "");
 
   const matching = [];
-  const categories = [];
-
   for (const book of books) {
-    // Chỉ thêm ChuDe có nội dung và chưa có trong mảng categories. Thu thập trước khi lọc để danh sách chủ đề vẫn đầy đủ khi đổi kệ hoặc từ khóa.
-    if (book.ChuDe && !categories.includes(book.ChuDe)) categories.push(book.ChuDe);
     // Khi đang xem một kệ cụ thể, includes kiểm tra mảng NhanKe có mã kệ được chọn. Nếu không có, bỏ qua sách này trước khi xét các bộ lọc tiếp theo.
-    if (shelf !== "tat-ca" && !book.NhanKe.includes(shelf)) continue;
+    if (!shelfIsVisible || (shelf !== "tat-ca" && !book.NhanKe.includes(shelf))) continue;
     // Chỉ lọc chủ đề khi category có giá trị. Bỏ qua sách có ChuDe khác lựa chọn đang gửi từ URL.
-    if (category && book.ChuDe !== category) continue;
+    if (query.category && book.ChuDe !== query.category) continue;
     // query nhận chuỗi "true" từ URL. Khi người đọc bật bộ lọc còn sách, bỏ qua đầu sách đã hết hoặc có tồn thấp hơn 0.
-    if (available === "true" && book.SoQuyenCon <= 0) continue;
-    // Tạo bản tên sách đã chuẩn hóa để tìm không phân biệt dấu.
-    const title = normalizeSearch(book.TenSach);
-    // Truy cập tên tác giả qua ngoặc vuông vì khóa có dấu /. Khi chưa có tác giả, dùng chuỗi rỗng trước khi chuẩn hóa.
-    const author = normalizeSearch(book["NguonGoc/TacGia"] || "");
-    // Đọc tên NXB khi truy vấn tìm được liên kết, dùng chuỗi rỗng khi không có rồi chuẩn hóa để tìm kiếm.
-    const publisher = normalizeSearch(book.NhaXuatBan?.TenNXB || "");
-    // Đưa ISBN về cùng dạng so sánh với từ khóa. Sách thiếu ISBN dùng chuỗi rỗng.
-    const isbn = normalizeSearch(book.ISBN || "");
-    // Khi từ khóa không rỗng, giữ sách nếu nó xuất hiện trong ít nhất một trường đã chuẩn hóa.
-    if (search && !title.includes(search) && !author.includes(search) && !publisher.includes(search) && !isbn.includes(search)) continue;
+    if (query.available === "true" && book.SoQuyenCon <= 0) continue;
+    if (!matchesSearch(book, search)) continue;
 
     matching.push(book);
   }
 
   // Nếu người đọc chọn A–Z, xếp mảng tại chỗ. localeCompare với "vi" so sánh tên theo tiếng Việt và giá trị âm đặt a lên trước b.
-  if (sort === "title-asc") matching.sort((a, b) => a.TenSach.localeCompare(b.TenSach, "vi"));
-  // Khi chọn Z–A, đảo thứ tự so tên b với tên a để tên đứng sau theo tiếng Việt xuất hiện trước.
-  if (sort === "title-desc") matching.sort((a, b) => b.TenSach.localeCompare(a.TenSach, "vi"));
-  // Hiệu năm b trừ năm a đưa sách xuất bản gần đây lên trước.
-  if (sort === "year-desc") matching.sort((a, b) => b.NamXuatBan - a.NamXuatBan);
-  // So số quyển còn theo chiều giảm dần để ưu tiên đầu sách còn nhiều bản.
-  if (sort === "available-desc") matching.sort((a, b) => b.SoQuyenCon - a.SoQuyenCon);
-  // Xếp các chủ đề theo thứ tự tiếng Việt để menu lọc dễ tìm.
-  categories.sort((a, b) => a.localeCompare(b, "vi"));
+  if (sort === "title-asc") {
+    matching.sort((a, b) => a.TenSach.localeCompare(b.TenSach, "vi"));
+  } else if (sort === "title-desc") {
+    matching.sort((a, b) => b.TenSach.localeCompare(a.TenSach, "vi"));
+  } else if (sort === "year-desc") {
+    matching.sort((a, b) => b.NamXuatBan - a.NamXuatBan);
+  } else if (sort === "available-desc") {
+    matching.sort((a, b) => b.SoQuyenCon - a.SoQuyenCon);
+  }
+  if (recent) matching.sort((a, b) => b.NgayThem - a.NgayThem);
 
   // API trả tối đa 12 sách cho mỗi trang trong lưới kết quả.
   const pageSize = 12;
@@ -82,134 +118,204 @@ async function browseBooks(query) {
   // Math.floor ép page sang số và làm tròn xuống.
   // Nếu kết quả bằng 0 hoặc NaN, || chọn trang 1.
   // Hai dòng dưới đưa số trang về phạm vi hợp lệ.
-  let currentPage = Math.floor(page) || 1;
+  let currentPage = Math.floor(query.page) || 1;
   if (currentPage < 1) currentPage = 1;
   if (pages > 0 && currentPage > pages) currentPage = pages;
   // Mảng bắt đầu ở chỉ số 0, còn trang bắt đầu từ 1. Trừ 1 rồi nhân sức chứa trang để tìm vị trí sách đầu tiên của trang.
-  const offset = (currentPage - 1) * pageSize;
-  // Trả object gồm data, total, page, pages, pageSize, categories, featured cho nơi gọi browseBooks.
-  return {
-    // slice lấy sách từ offset đến ngay trước offset cộng pageSize. total đếm toàn bộ sách khớp, còn page, pages và pageSize giúp Vue vẽ thanh đổi trang.
-    data: matching.slice(offset, offset + pageSize), total: matching.length, page: currentPage, pages, pageSize,
-    // Trả danh sách chủ đề cho bộ lọc.
-    // Tìm sách đầu tiên được đánh dấu nổi bật trong kho đang hiển thị, dùng sách đầu nếu chưa đánh dấu, hoặc null nếu kho rỗng.
-    categories, featured: books.find((book) => book.NhanManh) || books[0] || null,
-  };
+  const start = (currentPage - 1) * pageSize;
+  const end = start + pageSize;
+
+  let featured = books[0] || null;
+  for (const book of books) {
+    if (book.NhanManh) {
+      featured = book;
+      break;
+    }
+  }
+
+  return { data: matching.slice(start, end), total: matching.length, page: currentPage, pages, categories, featured };
+}
+
+function matchesSearch(book, search) {
+  if (!search) return true;
+
+  const values = [book.TenSach, book["NguonGoc/TacGia"], book.ISBN];
+  if (book.NhaXuatBan) values.push(book.NhaXuatBan.TenNXB);
+  for (const contributor of book.DongGopSach) values.push(contributor.TenHienThi);
+
+  for (const value of values) {
+    if (value && normalizeSearch(value).includes(search)) return true;
+  }
+  return false;
 }
 
 // Ẩn sách khỏi danh mục sau khi xử lý các lượt mượn mở.
 async function archiveBook(_id) {
   await ensureNoOpenBorrowing({ maSach: _id });
-  const book = await Sach.findOneAndUpdate({ _id, DangHienThi: true }, { DangHienThi: false });
-  if (!book) throw new ApiError(409, "Không tìm thấy sách đang sử dụng.");
+  const book = await Sach.findById(_id);
+  if (!book || !book.DangHienThi) throw new ApiError(409, "Không tìm thấy sách đang sử dụng.");
+  book.DangHienThi = false;
+  await book.save();
 }
 
-// Chỉ lấy trường được phép sửa và kiểm tra kiểu trước khi ghi sách.
-// Nhận JSON nhận từ biểu mẫu, mặc định {} nếu không truyền, cờ true lúc tạo và false khi cập nhật.
-function bookData(body = {}, creating) {
-  const data = {};
-  for (const field of ["TenSach", "maNXB", "NguonGoc/TacGia", "MoTa", "ChuDe", "ViTriKe", "AnhBia"]) {
-    if (body[field] === undefined) continue;
-    if (typeof body[field] !== "string") throw new ApiError(400, field + " phải là văn bản.");
-    data[field] = body[field];
-  }
-
-  if ((creating || data.maNXB !== undefined) && !data.maNXB?.trim()) {
-    throw new ApiError(400, "Vui lòng chọn nhà xuất bản.");
-  }
-
-  if (data.TenSach?.trim() === "") {
+async function bookData(body, existing) {
+  if (typeof body.TenSach !== "string" || !body.TenSach.trim()) {
     throw new ApiError(400, "Vui lòng nhập tên sách.");
   }
-
-  for (const field of ["DonGia", "SoQuyen", "NamXuatBan"]) {
-    if (body[field] === undefined) continue;
-    // Number.isFinite chỉ nhận số hữu hạn và trả false với chuỗi số.
-    if (!Number.isFinite(body[field])) throw new ApiError(400, field + " phải là số.");
-    data[field] = body[field];
+  if (!Number.isFinite(body.DonGia) || body.DonGia < 0) {
+    throw new ApiError(400, "Đơn giá phải là số không âm.");
+  }
+  if (!Number.isInteger(body.SoQuyen) || body.SoQuyen < 0) {
+    throw new ApiError(400, "Số quyển phải là số nguyên không âm.");
+  }
+  if (body.NamXuatBan != null && (!Number.isInteger(body.NamXuatBan) || body.NamXuatBan < 1)) {
+    throw new ApiError(400, "Năm xuất bản phải là số nguyên dương.");
+  }
+  if (typeof body.MoTa !== "string" && body.MoTa !== undefined) {
+    throw new ApiError(400, "Mô tả phải là văn bản.");
   }
 
-  if (body.NhanKe !== undefined) {
-    if (!Array.isArray(body.NhanKe)) throw new ApiError(400, "Nhãn kệ phải là danh sách.");
+  if (!isObjectIdOrHexString(body.maNXB)) throw new ApiError(400, "Vui lòng chọn nhà xuất bản.");
+  const publisher = await NhaXuatBan.findById(body.maNXB);
+  if (!publisher || publisher.NgungSuDung) throw new ApiError(404, "Không tìm thấy nhà xuất bản đang sử dụng.");
 
-    for (const shelf of body.NhanKe) {
-      if (typeof shelf !== "string") throw new ApiError(400, "Nhãn kệ phải là văn bản.");
+  if (!isObjectIdOrHexString(body.maNganSach)) throw new ApiError(400, "Hãy chọn ngăn sách.");
+  if (!(await readLocation(body.maNganSach))) {
+    throw new ApiError(400, "Ngăn sách hoặc vị trí cấp trên không tồn tại.");
+  }
+
+  let subjectId = null;
+  if (body.maChuDeSach != null) {
+    if (!isObjectIdOrHexString(body.maChuDeSach)) throw new ApiError(400, "Mã chủ đề không hợp lệ.");
+    const subject = await ChuDeSach.findById(body.maChuDeSach);
+    if (!subject) throw new ApiError(400, "Chủ đề không tồn tại.");
+
+    // Chủ đề đã tắt chỉ được giữ nếu sách đang sử dụng chính chủ đề đó.
+    if (!subject.DangSuDung && (!existing || !subject._id.equals(existing.maChuDeSach))) {
+      throw new ApiError(400, "Chủ đề đã ngừng sử dụng.");
+    }
+    subjectId = subject._id;
+  }
+
+  const shelfCodes = [];
+  const selectedShelves = body.NhanKe ?? [];
+  if (!Array.isArray(selectedShelves)) throw new ApiError(400, "Nhãn kệ phải là danh sách.");
+  for (const code of selectedShelves) {
+    if (typeof code !== "string" || !code || code === "tat-ca") throw new ApiError(400, "Mã kệ chủ đề không hợp lệ.");
+    const shelf = await KeChuDe.findOne({ MaKe: code });
+    if (!shelf || (!shelf.DangHienThi && (!existing || !existing.NhanKe.includes(shelf.MaKe)))) {
+      throw new ApiError(400, "Kệ chủ đề không tồn tại hoặc đang ẩn.");
+    }
+    if (shelfCodes.includes(shelf.MaKe)) throw new ApiError(400, "Nhãn kệ không được trùng lặp.");
+    shelfCodes.push(shelf.MaKe);
+  }
+
+  const credits = await readContributors(body.DongGopSach);
+  return {
+    TenSach: body.TenSach,
+    DonGia: body.DonGia,
+    SoQuyen: body.SoQuyen,
+    NamXuatBan: body.NamXuatBan ?? null,
+    maNXB: publisher._id,
+    MoTa: body.MoTa ?? "",
+    maChuDeSach: subjectId,
+    NhanKe: shelfCodes,
+    maNganSach: body.maNganSach,
+    DongGopSach: credits.rows,
+    "NguonGoc/TacGia": credits.mainName,
+  };
+}
+
+async function readContributors(rows) {
+  if (!Array.isArray(rows)) throw new ApiError(400, "Vui lòng gửi danh sách người đóng góp.");
+  const savedRows = [];
+  let mainCount = 0;
+  let mainName;
+
+  for (const row of rows) {
+    if (!row || !isObjectIdOrHexString(row.maNguoiDongGop)) {
+      throw new ApiError(400, "Vui lòng chọn người đóng góp.");
+    }
+    const person = await NguoiDongGop.findById(row.maNguoiDongGop);
+    if (!person) throw new ApiError(400, "Người đóng góp không tồn tại.");
+    if (!roles.includes(row.VaiTro) || typeof row.LaChinh !== "boolean") {
+      throw new ApiError(400, "Vai trò hoặc lựa chọn người chính không hợp lệ.");
     }
 
-    data.NhanKe = body.NhanKe;
+    for (const saved of savedRows) {
+      if (person._id.equals(saved.maNguoiDongGop) && row.VaiTro === saved.VaiTro) {
+        throw new ApiError(400, "Người đóng góp bị lặp ở cùng một vai trò.");
+      }
+    }
+    savedRows.push({ maNguoiDongGop: person._id, VaiTro: row.VaiTro, LaChinh: row.LaChinh });
+    if (row.LaChinh) {
+      mainCount++;
+      mainName = person.TenHienThi;
+    }
   }
 
-  return data;
+  if (mainCount !== 1) throw new ApiError(400, "Mỗi đầu sách cần chọn đúng một người đóng góp chính.");
+  return { rows: savedRows, mainName };
 }
 
-// Cập nhật sách theo _id và bảo toàn số quyển đang mượn.
-// Nhận mã MongoDB của bản ghi đang chọn, JSON nhận từ biểu mẫu.
-async function updateBook(_id, body) {
-  const data = bookData(body, false);
-  if (data.maNXB !== undefined) await checkPublisher(data.maNXB);
-  if (data.SoQuyen !== undefined) {
-    const borrowed = await TheoDoiMuonSach.countDocuments({ maSach: _id, ngayTra: null });
-    if (data.SoQuyen < borrowed) throw new ApiError(409, "Tổng số quyển không thể thấp hơn số đang được mượn.");
-  }
-
-  const updated = await Sach.findOneAndUpdate(
-    { _id, DangHienThi: true },
-    data, { returnDocument: "after", runValidators: true },
-  );
-  if (!updated) throw new ApiError(404, "Không tìm thấy sách đang sử dụng.");
-
-  return updated;
-}
-
-
-// Tìm nhà xuất bản đang hoạt động theo mã đã chọn.
-async function checkPublisher(maNXB) {
-  if (!(await NhaXuatBan.findOne({ _id: maNXB, NgungSuDung: false }))) {
-    throw new ApiError(404, "Không tìm thấy nhà xuất bản đang sử dụng.");
-  }
-}
-
-// Tạo sách từ dữ liệu biểu mẫu. Nhận JSON nhận từ biểu mẫu.
 async function createBook(body) {
-  const data = bookData(body, true);
-  await checkPublisher(data.maNXB);
+  const data = await bookData(body);
+  data.NgayThem = new Date();
+  if (body.AnhBia) data.AnhBia = body.AnhBia;
   return Sach.create(data);
 }
 
+async function updateBook(_id, body) {
+  const book = await Sach.findById(_id);
+  if (!book || !book.DangHienThi) throw new ApiError(404, "Không tìm thấy sách đang sử dụng.");
+  const data = await bookData(body, book);
 
-// Đọc danh sách sách cho trang quản lý, gồm cả sách đã ẩn.
-async function listBooks() {
-  const documents = await Sach.find().sort({ TenSach: 1 });
+  const borrowed = await TheoDoiMuonSach.countDocuments({ maSach: _id, ngayTra: null });
+  if (data.SoQuyen < borrowed) throw new ApiError(409, "Tổng số quyển không thể thấp hơn số đang được mượn.");
 
-  const books = [];
+  book.TenSach = data.TenSach;
+  book.DonGia = data.DonGia;
+  book.SoQuyen = data.SoQuyen;
+  book.NamXuatBan = data.NamXuatBan;
+  book.maNXB = data.maNXB;
+  book.MoTa = data.MoTa;
+  book.maChuDeSach = data.maChuDeSach;
+  book.NhanKe = data.NhanKe;
+  book.maNganSach = data.maNganSach;
+  book.DongGopSach = data.DongGopSach;
+  book["NguonGoc/TacGia"] = data["NguonGoc/TacGia"];
+  // Controller chỉ gửi AnhBia nếu đã nhận và lưu ảnh mới.
+  if (body.AnhBia) book.AnhBia = body.AnhBia;
 
-  for (const document of documents) {
-    books.push(await withStock(document));
-  }
-
-  return books;
+  return book.save();
 }
 
-// Tải sách đang hiển thị cùng tối đa bốn đề xuất cùng kệ.
+async function listBooks() {
+  const documents = await Sach.find().sort({ TenSach: 1 });
+  return readBooks(documents, true);
+}
+
 async function getBookDetails(id) {
-  const document = await Sach.findOne({ _id: id, DangHienThi: true });
-  if (!document) throw new ApiError(404, "Không tìm thấy cuốn sách này.");
-  // Bên gọi dùng kết quả để hiển thị tồn kho hoặc lọc sách còn.
-  const book = await withStock(document);
+  const document = await Sach.findById(id);
+  if (!document || !document.DangHienThi) throw new ApiError(404, "Không tìm thấy cuốn sách này.");
+  const books = await readBooks([document], true);
+  const book = books[0];
 
-  book.NhaXuatBan = await NhaXuatBan.findById(book.maNXB).select("TenNXB");
-  const sameShelf = await Sach.find({
-    // $ne loại chính sách đang xem.
-    // DangHienThi giữ sách đang phục vụ và $in tìm sách có ít nhất một nhãn trùng với mảng kệ của sách hiện tại.
-    _id: { $ne: book._id }, DangHienThi: true, NhanKe: { $in: book.NhanKe },
-  }).sort({ TenSach: 1 }).limit(4);
-
-  const related = [];
-  for (const item of sameShelf) {
-    related.push(await withStock(item));
+  const shelfCodes = [];
+  for (const code of book.NhanKe) {
+    const shelf = await KeChuDe.findOne({ MaKe: code, DangHienThi: true });
+    if (shelf) shelfCodes.push(code);
   }
+
+  // Tìm các đầu sách khác cùng ít nhất một kệ chủ đề đang hiển thị.
+  const relatedDocuments = await Sach.find({
+    _id: { $ne: book._id },
+    DangHienThi: true,
+    NhanKe: { $in: shelfCodes },
+  }).sort({ TenSach: 1 }).limit(4);
+  const related = await readBooks(relatedDocuments);
 
   return { data: book, related };
 }
 
-module.exports = { browseBooks, getBookDetails, listBooks, createBook, updateBook, archiveBook };
+module.exports = { browseBooks, getBookDetails, listBooks, createBook, updateBook, archiveBook, readBooks };

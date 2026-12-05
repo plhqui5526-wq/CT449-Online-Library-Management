@@ -4,6 +4,7 @@ import BookDetail from "../views/BookDetail.vue";
 import Auth from "../views/Auth.vue";
 import ReaderAccount from "../views/ReaderAccount.vue";
 import StaffDesk from "../views/StaffDesk.vue";
+import StaffStatistics from "../views/StaffStatistics.vue";
 import Management from "../views/Management.vue";
 import { auth } from "../services/auth.service.js";
 
@@ -21,6 +22,7 @@ const router = createRouter({
     { path: "/dang-ky", component: Auth },
     { path: "/tai-khoan", component: ReaderAccount, meta: { role: "reader" } },
     { path: "/thu-thu", component: StaffDesk, meta: { role: "staff" } },
+    { path: "/thong-ke", component: StaffStatistics, meta: { role: "staff" } },
     { path: "/quan-ly/:kind", component: Management, meta: { role: "staff" } },
   ],
 });

@@ -9,7 +9,7 @@ const YeuCauMuonSchema = new Schema({
   LyDoTuChoi: String,
 });
 
-// Chỉ một yêu cầu đang chờ cho một cặp độc giả/sách. Bấm gửi lại có thể đọc lại yêu cầu đó.
+// Chỉ mục partial chỉ kiểm trùng các yêu cầu đang chờ của cùng độc giả và sách.
 YeuCauMuonSchema.index(
   { maDocGia: 1, maSach: 1 },
   { unique: true, partialFilterExpression: { TrangThai: "CHO_XU_LY" } },

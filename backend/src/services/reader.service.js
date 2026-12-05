@@ -1,6 +1,8 @@
 const DocGia = require("../models/DocGia.js");
+const Sach = require("../models/Sach.js");
 const { ApiError } = require("../lib/errors.js");
 const { ensureNoOpenBorrowing } = require("./borrowing.service.js");
+const { readBooks } = require("./books.service.js");
 
 // Đọc danh sách hồ sơ độc giả cho thủ thư.
 function listReaders() {
@@ -59,10 +61,37 @@ async function archiveReader(_id) {
   const reader = await DocGia.findOneAndUpdate(
     { _id, HoatDong: true },
     { HoatDong: false },
-    { returnDocument: "after" },
   );
 
   if (!reader) throw new ApiError(409, "Không tìm thấy độc giả đang sử dụng.");
 }
 
-module.exports = { listReaders, readerData, updateReader, profile, archiveReader, };
+async function listFavorites(id) {
+  const reader = await DocGia.findById(id).select("SachYeuThich");
+  if (!reader) return [];
+  const ids = reader.SachYeuThich;
+  const documents = await Sach.find({ _id: { $in: ids }, DangHienThi: true }).sort({ TenSach: 1 });
+  return readBooks(documents);
+}
+
+async function addFavorite(id, idSach) {
+  if (!(await Sach.findOne({ _id: idSach, DangHienThi: true }))) {
+    throw new ApiError(404, "Không tìm thấy sách trong danh mục.");
+  }
+  // Chỉ lưu mã đầu sách. Số quyển còn được tính từ lượt mượn và không đổi ở đây.
+  const result = await DocGia.updateOne(
+    { _id: id, HoatDong: true, SachYeuThich: { $ne: idSach } },
+    { $addToSet: { SachYeuThich: idSach } },
+  );
+  if (!result.modifiedCount) throw new ApiError(409, "Sách đã có trong tủ của bạn.");
+}
+
+async function removeFavorite(id, idSach) {
+  const result = await DocGia.updateOne(
+    { _id: id, HoatDong: true, SachYeuThich: idSach },
+    { $pull: { SachYeuThich: idSach } },
+  );
+  if (!result.modifiedCount) throw new ApiError(404, "Sách không có trong tủ của bạn.");
+}
+
+module.exports = { listReaders, readerData, updateReader, profile, archiveReader, listFavorites, addFavorite, removeFavorite };

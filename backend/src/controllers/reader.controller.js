@@ -27,4 +27,18 @@ async function archiveReader(req, res) {
   res.json({ message: "Đã ngừng sử dụng. Lịch sử vẫn được giữ lại." });
 }
 
-module.exports = { listReaders, updateReader, profile, saveProfile, archiveReader };
+async function listFavorites(req, res) {
+  res.json({ data: await readers.listFavorites(req.user._id) });
+}
+
+async function addFavorite(req, res) {
+  await readers.addFavorite(req.user._id, req.params.idSach);
+  res.json({ message: "Đã lưu vào tủ sách." });
+}
+
+async function removeFavorite(req, res) {
+  await readers.removeFavorite(req.user._id, req.params.idSach);
+  res.json({ message: "Đã bỏ lưu sách." });
+}
+
+module.exports = { listReaders, updateReader, profile, saveProfile, archiveReader, listFavorites, addFavorite, removeFavorite };

@@ -44,6 +44,7 @@ async function signOut() {
   </header>
 
   <nav v-if="auth.user?.role === 'staff'" class="container staff-nav" aria-label="Quản lý thư viện">
+    <RouterLink to="/thong-ke">Thống kê</RouterLink>
     <RouterLink to="/thu-thu">Mượn &amp; trả</RouterLink>
     <RouterLink to="/quan-ly/books">Sách</RouterLink>
     <RouterLink to="/quan-ly/publishers">Nhà xuất bản</RouterLink>

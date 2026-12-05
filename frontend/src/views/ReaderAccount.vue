@@ -1,11 +1,14 @@
 <script setup>
 import { onMounted, ref } from "vue";
+import BookCard from "../components/BookCard.vue";
 import ReaderFields from "../components/ReaderFields.vue";
 import { api } from "../services/api.js";
 
 const profile = ref(null);
 const activity = ref({ requests: [], loans: [] });
 const error = ref("");
+const favorites = ref([]);
+const favoritesError = ref("");
 
 // Đổi mã trạng thái lưu trong MongoDB thành nhãn dễ đọc trên trang.
 const status = {
@@ -15,18 +18,41 @@ const status = {
   TU_CHOI: "Đã từ chối",
 };
 
-onMounted(async () => {
+async function loadAccount() {
   try {
-    // Chỉ đưa các trường có trong biểu mẫu vào dữ liệu PUT.
     const { data } = await api.get("/me/profile");
     const { HoLot, Ten, NgaySinh, Phai, DiaChi, DienThoai } = data.data;
-    // Ô nhập type=date nhận năm-tháng-ngày, nên lấy 10 ký tự đầu của ngày ISO.
+    // Ô date nhận năm-tháng-ngày, nên lấy 10 ký tự đầu của ngày ISO.
     profile.value = { HoLot, Ten, NgaySinh: NgaySinh.slice(0, 10), Phai: Phai || "", DiaChi, DienThoai };
     await loadActivity();
   } catch (e) {
     error.value = e.response?.data?.message || "Không thể tải tài khoản.";
   }
+}
+
+async function loadFavorites() {
+  try {
+    const { data } = await api.get("/me/favorites");
+    favorites.value = data.data;
+  } catch (e) {
+    favoritesError.value = e.response?.data?.message || "Không thể tải tủ sách.";
+  }
+}
+
+onMounted(async () => {
+  await loadAccount();
+  if (profile.value) await loadFavorites();
 });
+
+async function removeFavorite(bookId) {
+  favoritesError.value = "";
+  try {
+    await api.delete(`/me/favorites/${bookId}`, { data: {} });
+    await loadFavorites();
+  } catch (e) {
+    favoritesError.value = e.response?.data?.message || "Không thể bỏ lưu sách.";
+  }
+}
 
 async function loadActivity() {
   // Danh sách chỉ chứa hoạt động của độc giả nhận diện từ cookie.
@@ -59,16 +85,19 @@ async function cancelRequest(id) {
 
 <template>
   <header class="page-heading">
-    <p class="eyebrow accent">Mục Lục / Thẻ bạn đọc</p>
-    <h1>Những trang đang đọc.</h1>
-    <p class="muted">Xem các yêu cầu mượn, hạn trả sách và thông tin bạn đọc.</p>
+    <h1>Tài khoản độc giả</h1>
   </header>
   <p v-if="error" class="error" role="alert">{{ error }}</p>
+  <p v-if="activity.camMuonDenNgay" class="notice">
+    Bạn đang bị cấm mượn do trả sách trễ. Thời hạn kết thúc
+    <strong>{{ new Date(activity.camMuonDenNgay).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }) }}</strong>.
+  </p>
 
   <nav v-if="profile" class="tabs section-nav" aria-label="Phiếu mượn">
-    <RouterLink :to="{ path: '/tai-khoan', hash: '#yeu-cau' }">Yêu cầu của tôi</RouterLink>
+    <RouterLink :to="{ path: '/tai-khoan', hash: '#yeu-cau' }">Yêu cầu mượn</RouterLink>
     <RouterLink :to="{ path: '/tai-khoan', hash: '#lich-su' }">Mượn và trả</RouterLink>
     <RouterLink :to="{ path: '/tai-khoan', hash: '#ho-so' }">Thông tin bạn đọc</RouterLink>
+    <RouterLink :to="{ path: '/tai-khoan', hash: '#tu-sach' }">Sách yêu thích</RouterLink>
   </nav>
 
   <form v-if="profile" id="ho-so" class="panel fields" @submit.prevent="saveProfile">
@@ -101,19 +130,38 @@ async function cancelRequest(id) {
     <p v-if="!activity.loans.length" class="empty">Chưa có lượt mượn.</p>
     <div v-else class="table-scroll">
       <table>
-        <thead><tr><th>Sách</th><th>Ngày mượn</th><th>Hạn trả</th><th>Ngày trả</th></tr></thead>
+        <thead><tr><th>Sách</th><th>Ngày mượn</th><th>Hạn trả</th><th>Ngày trả</th><th>Trễ hạn và tiền phạt</th></tr></thead>
         <tbody>
           <tr v-for="loan in activity.loans" :key="loan._id">
             <td>{{ loan.Sach?.TenSach || loan.maSach }}</td>
             <td>{{ new Date(loan.ngayMuon).toLocaleDateString("vi-VN") }}</td>
             <td>
               {{ loan.ngayHenTra ? new Date(loan.ngayHenTra).toLocaleDateString("vi-VN") : "Chưa ghi" }}
+              <p v-if="loan.soLanGiaHan" class="muted">Đã gia hạn</p>
               <strong v-if="!loan.ngayTra && loan.ngayHenTra && new Date(loan.ngayHenTra) < new Date()" class="error">Quá hạn</strong>
             </td>
             <td>{{ loan.ngayTra ? new Date(loan.ngayTra).toLocaleDateString("vi-VN") : "Chưa trả" }}</td>
+            <td>
+              <template v-if="loan.soNgayTre">
+                {{ loan.soNgayTre }} ngày · {{ loan.tienPhat.toLocaleString("vi-VN") }} đ
+                <p v-if="loan.tienPhat" class="muted">{{ loan.ngayTra ? "Đã xác định" : "Tạm tính" }}</p>
+              </template>
+              <template v-else>—</template>
+            </td>
           </tr>
         </tbody>
       </table>
+    </div>
+  </section>
+  <section v-if="profile" id="tu-sach" class="section-rule">
+    <header class="section-heading"><h2>Sách yêu thích</h2></header>
+    <p v-if="favoritesError" class="error" role="alert">{{ favoritesError }}</p>
+    <p v-else-if="!favorites.length" class="empty">Bạn chưa lưu sách nào.</p>
+    <div v-if="favorites.length" class="book-grid">
+      <div v-for="book in favorites" :key="book._id">
+        <BookCard :book="book" />
+        <button type="button" class="secondary" @click="removeFavorite(book._id)">Bỏ lưu</button>
+      </div>
     </div>
   </section>
 </template>

@@ -33,7 +33,7 @@ async function reject(req, res) {
 
 // Tạo lượt mượn và đánh dấu yêu cầu đã được giao.
 async function handoff(req, res) {
-  const _id = await borrowing.handoff(req.params.id);
+  const _id = await borrowing.handoff(req.params.id, req.user._id);
   res.json({
     data: { _id },
     message: "Đã giao sách. Hạn trả là 14 ngày kể từ lúc nhận.",
@@ -42,8 +42,16 @@ async function handoff(req, res) {
 
 // Ghi thời điểm và nhân viên nhận trả vào lượt mượn.
 async function receiveReturn(req, res) {
-  await borrowing.receiveReturn(req.params.id);
-  res.json({ message: "Đã nhận trả sách." });
+  const data = await borrowing.receiveReturn(req.params.id, req.user._id);
+  const message = data.tienPhat
+    ? "Đã nhận trả sách. Tiền phạt: " + data.tienPhat.toLocaleString("vi-VN") + " đ."
+    : "Đã nhận trả sách.";
+  res.json({ data, message });
 }
 
-module.exports = { desk, readerActivity, createRequest, cancel, reject, handoff, receiveReturn };
+async function renew(req, res) {
+  const ngayHenTra = await borrowing.renew(req.params.id);
+  res.json({ data: { ngayHenTra }, message: "Đã gia hạn thêm 7 ngày." });
+}
+
+module.exports = { desk, readerActivity, createRequest, cancel, reject, handoff, receiveReturn, renew };
