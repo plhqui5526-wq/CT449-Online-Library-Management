@@ -1,0 +1,1378 @@
+{
+  "areas": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+  ],
+  "racks": [
+    {
+      "key": "A-2",
+      "MaKhu": "A",
+      "SoKe": 2
+    },
+    {
+      "key": "B-1",
+      "MaKhu": "B",
+      "SoKe": 1
+    },
+    {
+      "key": "A-3",
+      "MaKhu": "A",
+      "SoKe": 3
+    },
+    {
+      "key": "C-1",
+      "MaKhu": "C",
+      "SoKe": 1
+    },
+    {
+      "key": "D-2",
+      "MaKhu": "D",
+      "SoKe": 2
+    },
+    {
+      "key": "B-4",
+      "MaKhu": "B",
+      "SoKe": 4
+    },
+    {
+      "key": "B-2",
+      "MaKhu": "B",
+      "SoKe": 2
+    },
+    {
+      "key": "A-4",
+      "MaKhu": "A",
+      "SoKe": 4
+    },
+    {
+      "key": "D-1",
+      "MaKhu": "D",
+      "SoKe": 1
+    },
+    {
+      "key": "E-1",
+      "MaKhu": "E",
+      "SoKe": 1
+    },
+    {
+      "key": "E-2",
+      "MaKhu": "E",
+      "SoKe": 2
+    },
+    {
+      "key": "E-3",
+      "MaKhu": "E",
+      "SoKe": 3
+    },
+    {
+      "key": "E-4",
+      "MaKhu": "E",
+      "SoKe": 4
+    }
+  ],
+  "bins": [
+    {
+      "key": "A-2-3",
+      "ke": "A-2",
+      "SoNgan": 3
+    },
+    {
+      "key": "B-1-2",
+      "ke": "B-1",
+      "SoNgan": 2
+    },
+    {
+      "key": "A-3-1",
+      "ke": "A-3",
+      "SoNgan": 1
+    },
+    {
+      "key": "B-1-3",
+      "ke": "B-1",
+      "SoNgan": 3
+    },
+    {
+      "key": "A-2-2",
+      "ke": "A-2",
+      "SoNgan": 2
+    },
+    {
+      "key": "A-3-2",
+      "ke": "A-3",
+      "SoNgan": 2
+    },
+    {
+      "key": "C-1-1",
+      "ke": "C-1",
+      "SoNgan": 1
+    },
+    {
+      "key": "D-2-1",
+      "ke": "D-2",
+      "SoNgan": 1
+    },
+    {
+      "key": "B-4-2",
+      "ke": "B-4",
+      "SoNgan": 2
+    },
+    {
+      "key": "B-2-1",
+      "ke": "B-2",
+      "SoNgan": 1
+    },
+    {
+      "key": "A-4-1",
+      "ke": "A-4",
+      "SoNgan": 1
+    },
+    {
+      "key": "D-1-2",
+      "ke": "D-1",
+      "SoNgan": 2
+    },
+    {
+      "key": "E-1-1",
+      "ke": "E-1",
+      "SoNgan": 1
+    },
+    {
+      "key": "E-1-2",
+      "ke": "E-1",
+      "SoNgan": 2
+    },
+    {
+      "key": "E-1-3",
+      "ke": "E-1",
+      "SoNgan": 3
+    },
+    {
+      "key": "E-2-1",
+      "ke": "E-2",
+      "SoNgan": 1
+    },
+    {
+      "key": "E-2-2",
+      "ke": "E-2",
+      "SoNgan": 2
+    },
+    {
+      "key": "E-2-3",
+      "ke": "E-2",
+      "SoNgan": 3
+    },
+    {
+      "key": "E-3-1",
+      "ke": "E-3",
+      "SoNgan": 1
+    },
+    {
+      "key": "E-3-2",
+      "ke": "E-3",
+      "SoNgan": 2
+    },
+    {
+      "key": "E-3-3",
+      "ke": "E-3",
+      "SoNgan": 3
+    },
+    {
+      "key": "E-4-1",
+      "ke": "E-4",
+      "SoNgan": 1
+    },
+    {
+      "key": "E-4-2",
+      "ke": "E-4",
+      "SoNgan": 2
+    },
+    {
+      "key": "E-4-3",
+      "ke": "E-4",
+      "SoNgan": 3
+    }
+  ],
+  "subjects": [
+    "Văn học Việt Nam",
+    "Văn học nước ngoài",
+    "Thiếu nhi",
+    "Công nghệ",
+    "Lịch sử & xã hội",
+    "Kinh tế & kỹ năng",
+    "Kiến thức & khoa học",
+    "Y học & sức khoẻ",
+    "Phát triển bản thân",
+    "Văn hoá & khảo cứu"
+  ],
+  "shelves": [
+    {
+      "MaKe": "cham-lai",
+      "TenKe": "Chậm lại một chút",
+      "GhiChu": "Những trang sách để dành cho một buổi chiều không vội."
+    },
+    {
+      "MaKe": "mien-tay",
+      "TenKe": "Đi về miền Tây",
+      "GhiChu": "Đất, người và những câu chuyện phương Nam."
+    },
+    {
+      "MaKe": "bat-dau",
+      "TenKe": "Bắt đầu một điều mới",
+      "GhiChu": "Một điểm khởi đầu cho những điều bạn muốn học."
+    },
+    {
+      "MaKe": "the-gioi",
+      "TenKe": "Nhìn ra thế giới",
+      "GhiChu": "Đi xa hơn, qua những trang sách."
+    }
+  ],
+  "people": [
+    {
+      "key": 1,
+      "TenHienThi": "Nguyễn Nhật Ánh",
+      "Loai": "CaNhan"
+    },
+    {
+      "key": 2,
+      "TenHienThi": "Paulo Coelho",
+      "Loai": "CaNhan"
+    },
+    {
+      "key": 3,
+      "TenHienThi": "Nguyễn Ngọc Tư",
+      "Loai": "CaNhan"
+    },
+    {
+      "key": 4,
+      "TenHienThi": "Antoine de Saint-Exupéry",
+      "Loai": "CaNhan"
+    },
+    {
+      "key": 5,
+      "TenHienThi": "Đoàn Giỏi",
+      "Loai": "CaNhan"
+    },
+    {
+      "key": 6,
+      "TenHienThi": "Tô Hoài",
+      "Loai": "CaNhan"
+    },
+    {
+      "key": 7,
+      "TenHienThi": "Al Sweigart",
+      "Loai": "CaNhan"
+    },
+    {
+      "key": 8,
+      "TenHienThi": "Yuval Noah Harari",
+      "Loai": "CaNhan"
+    },
+    {
+      "key": 9,
+      "TenHienThi": "Khaled Hosseini",
+      "Loai": "CaNhan"
+    },
+    {
+      "key": 10,
+      "TenHienThi": "Sơn Tùng",
+      "Loai": "CaNhan"
+    },
+    {
+      "key": 11,
+      "TenHienThi": "Jim Collins",
+      "Loai": "CaNhan"
+    },
+    {
+      "key": 12,
+      "TenHienThi": "Đặng Ngọc Hưng",
+      "Loai": "CaNhan"
+    },
+    {
+      "key": 13,
+      "TenHienThi": "Phan Văn Trường",
+      "Loai": "CaNhan"
+    },
+    {
+      "key": 14,
+      "TenHienThi": "Vương Hồng Sển",
+      "Loai": "CaNhan"
+    },
+    {
+      "key": 15,
+      "TenHienThi": "Lê Đức Quy",
+      "Loai": "CaNhan"
+    },
+    {
+      "key": 16,
+      "TenHienThi": "Syou Ishida",
+      "Loai": "CaNhan"
+    },
+    {
+      "key": 17,
+      "TenHienThi": "Lawrence G.McDonald",
+      "Loai": "CaNhan"
+    },
+    {
+      "key": 18,
+      "TenHienThi": "James Patrick Robinson",
+      "Loai": "CaNhan"
+    },
+    {
+      "key": 19,
+      "TenHienThi": "Emilia Hart",
+      "Loai": "CaNhan"
+    },
+    {
+      "key": 20,
+      "TenHienThi": "Claudia de Rham",
+      "Loai": "CaNhan"
+    },
+    {
+      "key": 21,
+      "TenHienThi": "TS. Phạm Toàn",
+      "Loai": "CaNhan"
+    },
+    {
+      "key": 22,
+      "TenHienThi": "Ngọc Bích",
+      "Loai": "CaNhan"
+    },
+    {
+      "key": 23,
+      "TenHienThi": "Nguyên Khôi",
+      "Loai": "CaNhan"
+    },
+    {
+      "key": 24,
+      "TenHienThi": "Agatha Christie",
+      "Loai": "CaNhan"
+    },
+    {
+      "key": 25,
+      "TenHienThi": "George Saunders",
+      "Loai": "CaNhan"
+    },
+    {
+      "key": 26,
+      "TenHienThi": "Lee Seo Yeon",
+      "Loai": "CaNhan"
+    },
+    {
+      "key": 27,
+      "TenHienThi": "Josh Lacey",
+      "Loai": "CaNhan"
+    },
+    {
+      "key": 28,
+      "TenHienThi": "Award Publications Ltd",
+      "Loai": "ToChuc"
+    },
+    {
+      "key": 29,
+      "TenHienThi": "Eliza Jeffery",
+      "Loai": "CaNhan"
+    },
+    {
+      "key": 30,
+      "TenHienThi": "Cao Văn Quyền",
+      "Loai": "CaNhan"
+    },
+    {
+      "key": 31,
+      "TenHienThi": "Trần Bạch Đằng",
+      "Loai": "CaNhan"
+    },
+    {
+      "key": 32,
+      "TenHienThi": "Đinh Văn Liên",
+      "Loai": "CaNhan"
+    },
+    {
+      "key": 33,
+      "TenHienThi": "Lê Tường Thanh",
+      "Loai": "CaNhan"
+    },
+    {
+      "key": 34,
+      "TenHienThi": "Nguyễn Thùy Linh",
+      "Loai": "CaNhan"
+    },
+    {
+      "key": 35,
+      "TenHienThi": "Chip Conley",
+      "Loai": "CaNhan"
+    },
+    {
+      "key": 36,
+      "TenHienThi": "Tú Ngô",
+      "Loai": "CaNhan"
+    },
+    {
+      "key": 37,
+      "TenHienThi": "Vương Đình Khang",
+      "Loai": "CaNhan"
+    },
+    {
+      "key": 38,
+      "TenHienThi": "Nguyễn Hạnh",
+      "Loai": "CaNhan"
+    },
+    {
+      "key": 39,
+      "TenHienThi": "Nguyễn Duy Linh",
+      "Loai": "CaNhan"
+    },
+    {
+      "key": 40,
+      "TenHienThi": "Thanh Hà",
+      "Loai": "CaNhan"
+    },
+    {
+      "key": 41,
+      "TenHienThi": "Lê Quý Đôn",
+      "Loai": "CaNhan"
+    },
+    {
+      "key": 42,
+      "TenHienThi": "Carlo Ancelotti",
+      "Loai": "CaNhan"
+    },
+    {
+      "key": 43,
+      "TenHienThi": "Chris Brady",
+      "Loai": "CaNhan"
+    },
+    {
+      "key": 44,
+      "TenHienThi": "Olga Khazan",
+      "Loai": "CaNhan"
+    },
+    {
+      "key": 45,
+      "TenHienThi": "Phan Trọng Bình (Bưởi)",
+      "Loai": "CaNhan"
+    }
+  ],
+  "publishers": [
+    {
+      "TenNXB": "NXB Trẻ",
+      "DiaChi": "TP. Hồ Chí Minh"
+    },
+    {
+      "TenNXB": "NXB Kim Đồng",
+      "DiaChi": "Hà Nội"
+    }
+  ],
+  "books": [
+    {
+      "TenSach": "Mắt biếc",
+      "NamXuatBan": 2019,
+      "SoQuyen": 5,
+      "DonGia": 75000,
+      "TenNXB": "NXB Trẻ",
+      "MoTa": "Một câu chuyện về tuổi trẻ, những điều không nói và một người mãi ở lại trong ký ức.",
+      "AnhBia": "/covers/mau-01.jpg",
+      "NhanKe": [
+        "cham-lai"
+      ],
+      "NhanManh": true,
+      "LoiGioiThieu": "Có những cuốn sách, ta đọc để nhớ lại một thời đã qua.",
+      "ChuDe": "Văn học Việt Nam",
+      "ngan": "A-2-3",
+      "DongGopSach": [
+        {
+          "person": 1,
+          "VaiTro": "ChuaXacDinh",
+          "LaChinh": true
+        }
+      ]
+    },
+    {
+      "TenSach": "Nhà giả kim",
+      "NamXuatBan": 2020,
+      "SoQuyen": 4,
+      "DonGia": 80000,
+      "TenNXB": "NXB Kim Đồng",
+      "MoTa": "Theo chân Santiago trên hành trình đi tìm kho báu và lắng nghe những điều quan trọng với mình.",
+      "AnhBia": "/covers/mau-02.jpg",
+      "NhanKe": [
+        "the-gioi",
+        "bat-dau"
+      ],
+      "ChuDe": "Văn học nước ngoài",
+      "ngan": "B-1-2",
+      "DongGopSach": [
+        {
+          "person": 2,
+          "VaiTro": "ChuaXacDinh",
+          "LaChinh": true
+        }
+      ]
+    },
+    {
+      "TenSach": "Cánh đồng bất tận",
+      "NamXuatBan": 2018,
+      "SoQuyen": 3,
+      "DonGia": 85000,
+      "TenNXB": "NXB Trẻ",
+      "MoTa": "Những phận người, những chuyến đi và vùng sông nước hiện lên qua giọng văn của Nguyễn Ngọc Tư.",
+      "AnhBia": "/covers/mau-03.jpg",
+      "NhanKe": [
+        "mien-tay",
+        "cham-lai"
+      ],
+      "ChuDe": "Văn học Việt Nam",
+      "ngan": "A-3-1",
+      "DongGopSach": [
+        {
+          "person": 3,
+          "VaiTro": "ChuaXacDinh",
+          "LaChinh": true
+        }
+      ]
+    },
+    {
+      "TenSach": "Hoàng tử bé",
+      "NamXuatBan": 2021,
+      "SoQuyen": 3,
+      "DonGia": 90000,
+      "TenNXB": "NXB Kim Đồng",
+      "MoTa": "Một chuyến đi nhỏ qua những hành tinh, tình bạn và cách nhìn thế giới bằng sự quan tâm.",
+      "AnhBia": "/covers/mau-04.jpg",
+      "NhanKe": [
+        "cham-lai",
+        "the-gioi"
+      ],
+      "ChuDe": "Văn học nước ngoài",
+      "ngan": "B-1-3",
+      "DongGopSach": [
+        {
+          "person": 4,
+          "VaiTro": "ChuaXacDinh",
+          "LaChinh": true
+        }
+      ]
+    },
+    {
+      "TenSach": "Tôi thấy hoa vàng trên cỏ xanh",
+      "NamXuatBan": 2020,
+      "SoQuyen": 4,
+      "DonGia": 95000,
+      "TenNXB": "NXB Trẻ",
+      "MoTa": "Ký ức tuổi thơ ở một làng quê, với những niềm vui nhỏ và rung động đầu đời.",
+      "AnhBia": "/covers/mau-05.jpg",
+      "NhanKe": [
+        "cham-lai"
+      ],
+      "ChuDe": "Văn học Việt Nam",
+      "ngan": "A-2-2",
+      "DongGopSach": [
+        {
+          "person": 1,
+          "VaiTro": "ChuaXacDinh",
+          "LaChinh": true
+        }
+      ]
+    },
+    {
+      "TenSach": "Đất rừng phương Nam",
+      "NamXuatBan": 2019,
+      "SoQuyen": 2,
+      "DonGia": 100000,
+      "TenNXB": "NXB Kim Đồng",
+      "MoTa": "Theo bước An qua sông nước, rừng tràm và cuộc sống của những con người phương Nam.",
+      "AnhBia": "/covers/mau-06.jpg",
+      "NhanKe": [
+        "mien-tay"
+      ],
+      "ChuDe": "Văn học Việt Nam",
+      "ngan": "A-3-2",
+      "DongGopSach": [
+        {
+          "person": 5,
+          "VaiTro": "ChuaXacDinh",
+          "LaChinh": true
+        }
+      ]
+    },
+    {
+      "TenSach": "Dế Mèn phiêu lưu ký",
+      "NamXuatBan": 2022,
+      "SoQuyen": 5,
+      "DonGia": 105000,
+      "TenNXB": "NXB Trẻ",
+      "MoTa": "Cuộc phiêu lưu của Dế Mèn và những bài học về tình bạn, sự can đảm và trách nhiệm.",
+      "AnhBia": "/covers/mau-07.jpg",
+      "NhanKe": [
+        "cham-lai"
+      ],
+      "ChuDe": "Thiếu nhi",
+      "ngan": "C-1-1",
+      "DongGopSach": [
+        {
+          "person": 6,
+          "VaiTro": "ChuaXacDinh",
+          "LaChinh": true
+        }
+      ]
+    },
+    {
+      "TenSach": "Tự học lập trình Python",
+      "NamXuatBan": 2023,
+      "SoQuyen": 2,
+      "DonGia": 110000,
+      "TenNXB": "NXB Kim Đồng",
+      "MoTa": "Làm quen với tư duy lập trình qua các ví dụ và bài tập thực hành.",
+      "NhanKe": [
+        "bat-dau"
+      ],
+      "ChuDe": "Công nghệ",
+      "ngan": "D-2-1",
+      "DongGopSach": [
+        {
+          "person": 7,
+          "VaiTro": "ChuaXacDinh",
+          "LaChinh": true
+        }
+      ]
+    },
+    {
+      "TenSach": "Sapiens: Lược sử loài người",
+      "NamXuatBan": 2021,
+      "SoQuyen": 3,
+      "DonGia": 115000,
+      "TenNXB": "NXB Trẻ",
+      "MoTa": "Một góc nhìn rộng về hành trình của con người và những câu chuyện định hình xã hội.",
+      "AnhBia": "/covers/mau-09.jpg",
+      "NhanKe": [
+        "the-gioi"
+      ],
+      "ChuDe": "Lịch sử & xã hội",
+      "ngan": "B-4-2",
+      "DongGopSach": [
+        {
+          "person": 8,
+          "VaiTro": "ChuaXacDinh",
+          "LaChinh": true
+        }
+      ]
+    },
+    {
+      "TenSach": "Người đua diều",
+      "NamXuatBan": 2020,
+      "SoQuyen": 2,
+      "DonGia": 120000,
+      "TenNXB": "NXB Kim Đồng",
+      "MoTa": "Câu chuyện về tình bạn, những lựa chọn và hành trình trở lại đối diện với quá khứ.",
+      "AnhBia": "/covers/mau-10.jpg",
+      "NhanKe": [
+        "the-gioi"
+      ],
+      "ChuDe": "Văn học nước ngoài",
+      "ngan": "B-2-1",
+      "DongGopSach": [
+        {
+          "person": 9,
+          "VaiTro": "ChuaXacDinh",
+          "LaChinh": true
+        }
+      ]
+    },
+    {
+      "TenSach": "Búp sen xanh",
+      "NamXuatBan": 2018,
+      "SoQuyen": 3,
+      "DonGia": 125000,
+      "TenNXB": "NXB Trẻ",
+      "MoTa": "Tác phẩm viết về thời niên thiếu và những năm tháng hình thành lý tưởng của Nguyễn Tất Thành.",
+      "AnhBia": "/covers/mau-11.jpg",
+      "NhanKe": [
+        "bat-dau"
+      ],
+      "ChuDe": "Văn học Việt Nam",
+      "ngan": "A-4-1",
+      "DongGopSach": [
+        {
+          "person": 10,
+          "VaiTro": "ChuaXacDinh",
+          "LaChinh": true
+        }
+      ]
+    },
+    {
+      "TenSach": "Từ tốt đến vĩ đại",
+      "NamXuatBan": 2022,
+      "SoQuyen": 2,
+      "DonGia": 130000,
+      "TenNXB": "NXB Kim Đồng",
+      "MoTa": "Những quan sát về tổ chức, con người và sự bền bỉ trong quá trình xây dựng doanh nghiệp.",
+      "AnhBia": "/covers/mau-12.jpg",
+      "NhanKe": [
+        "bat-dau"
+      ],
+      "ChuDe": "Kinh tế & kỹ năng",
+      "ngan": "D-1-2",
+      "DongGopSach": [
+        {
+          "person": 11,
+          "VaiTro": "ChuaXacDinh",
+          "LaChinh": true
+        }
+      ]
+    },
+    {
+      "TenSach": "Khu Tập Thể Thợ Cầu",
+      "TenNXB": "NXB Trẻ",
+      "NamXuatBan": 2026,
+      "DonGia": 0,
+      "SoQuyen": 2,
+      "MoTa": "NXB giới thiệu: ““Truyện thiếu nhi” dành cho cả người lớn, đặc biệt là những người từng sống ở miền Bắc…”",
+      "NhanKe": [
+        "cham-lai"
+      ],
+      "ISBN": "9786041282209",
+      "AnhBia": "/covers/159450.jpg",
+      "ChuDe": "Văn học Việt Nam",
+      "ngan": "E-1-1",
+      "DongGopSach": [
+        {
+          "person": 12,
+          "VaiTro": "ChuaXacDinh",
+          "LaChinh": true
+        }
+      ]
+    },
+    {
+      "TenSach": "Chuyện Ta Truyện Tây",
+      "TenNXB": "NXB Trẻ",
+      "NamXuatBan": 2026,
+      "DonGia": 0,
+      "SoQuyen": 3,
+      "MoTa": "NXB giới thiệu: “Đây là tập truyện ngắn và tùy bút kể lại những chuyện thường ngày trong xã hội VN…”",
+      "NhanKe": [
+        "cham-lai"
+      ],
+      "ISBN": "9786041282698",
+      "AnhBia": "/covers/159445.jpg",
+      "ChuDe": "Văn học Việt Nam",
+      "ngan": "E-1-1",
+      "DongGopSach": [
+        {
+          "person": 13,
+          "VaiTro": "ChuaXacDinh",
+          "LaChinh": true
+        }
+      ]
+    },
+    {
+      "TenSach": "Khám Lớn Sài Gòn",
+      "TenNXB": "NXB Trẻ",
+      "NamXuatBan": 2026,
+      "DonGia": 0,
+      "SoQuyen": 4,
+      "MoTa": "NXB giới thiệu: “Quý độc giả đang cầm trên tay tập sách nhan đề Khám Lớn Sài Gòn của nhà sưu…”",
+      "NhanKe": [
+        "mien-tay"
+      ],
+      "ISBN": "9786041282681",
+      "AnhBia": "/covers/159447.jpg",
+      "ChuDe": "Văn học Việt Nam",
+      "ngan": "E-1-1",
+      "DongGopSach": [
+        {
+          "person": 14,
+          "VaiTro": "ChuaXacDinh",
+          "LaChinh": true
+        }
+      ]
+    },
+    {
+      "TenSach": "Kể Chuyện Lễ Hội - Di Sản Lễ Hội Nam Bộ - Tín Ngưỡng Dân Gian",
+      "TenNXB": "NXB Trẻ",
+      "NamXuatBan": 2026,
+      "DonGia": 0,
+      "SoQuyen": 5,
+      "MoTa": "NXB giới thiệu: “Cuốn sách Di sản Lễ hội Nam bộ - Tín ngưỡng dân gian sẽ đưa các bạn bước…”",
+      "NhanKe": [
+        "mien-tay"
+      ],
+      "ISBN": "9786041282926",
+      "AnhBia": "/covers/159431.jpg",
+      "ChuDe": "Thiếu nhi",
+      "ngan": "E-1-2",
+      "DongGopSach": [
+        {
+          "person": 15,
+          "VaiTro": "ChuaXacDinh",
+          "LaChinh": true
+        }
+      ]
+    },
+    {
+      "TenSach": "Tôi Sẽ Kê Toa Thuốc Mèo Cho Bạn",
+      "TenNXB": "NXB Trẻ",
+      "NamXuatBan": 2026,
+      "DonGia": 0,
+      "SoQuyen": 2,
+      "MoTa": "NXB giới thiệu: “Giữa lòng Kyoto cổ kính, có một phòng khám tâm lý bí ẩn mà chỉ những ai tha…”",
+      "NhanKe": [
+        "the-gioi"
+      ],
+      "ISBN": "9786041281646",
+      "AnhBia": "/covers/159424.jpg",
+      "ChuDe": "Văn học nước ngoài",
+      "ngan": "E-1-2",
+      "DongGopSach": [
+        {
+          "person": 16,
+          "VaiTro": "ChuaXacDinh",
+          "LaChinh": true
+        }
+      ]
+    },
+    {
+      "TenSach": "Lắng Nghe Khi Thị Trường Lên Tiếng",
+      "TenNXB": "NXB Trẻ",
+      "NamXuatBan": 2026,
+      "DonGia": 0,
+      "SoQuyen": 3,
+      "MoTa": "NXB giới thiệu: “Lắng nghe khi thị trường lên tiếng tiết lộ các mô hình dự đoán độc đáo, kết nối…”",
+      "NhanKe": [
+        "bat-dau"
+      ],
+      "ISBN": "9786041282827",
+      "AnhBia": "/covers/159421.jpg",
+      "ChuDe": "Kinh tế & kỹ năng",
+      "ngan": "E-1-2",
+      "DongGopSach": [
+        {
+          "person": 17,
+          "VaiTro": "ChuaXacDinh",
+          "LaChinh": true
+        },
+        {
+          "person": 18,
+          "VaiTro": "ChuaXacDinh",
+          "LaChinh": false
+        }
+      ]
+    },
+    {
+      "TenSach": "Những Người Phụ Nữ Weyward",
+      "TenNXB": "NXB Trẻ",
+      "NamXuatBan": 2026,
+      "DonGia": 0,
+      "SoQuyen": 4,
+      "MoTa": "NXB giới thiệu: “SÁCH BÁN CHẠY NHẤT CỦA NEW YORK TIMES • SÁCH BÁN CHẠY NHẤT CỦA USA TODAY • ĐOẠT…”",
+      "NhanKe": [
+        "the-gioi"
+      ],
+      "ISBN": "9786041281011",
+      "AnhBia": "/covers/159419.jpg",
+      "ChuDe": "Văn học nước ngoài",
+      "ngan": "E-1-3",
+      "DongGopSach": [
+        {
+          "person": 19,
+          "VaiTro": "ChuaXacDinh",
+          "LaChinh": true
+        }
+      ]
+    },
+    {
+      "TenSach": "Vẻ Đẹp Vũ Điệu Rơi",
+      "TenNXB": "NXB Trẻ",
+      "NamXuatBan": 2026,
+      "DonGia": 0,
+      "SoQuyen": 5,
+      "MoTa": "NXB giới thiệu: “Trong khi nhiều người trong chúng ta cho rằng mình hiểu khá rõ về lực hấp dẫn, thì…”",
+      "NhanKe": [
+        "bat-dau"
+      ],
+      "ISBN": "9786041280847",
+      "AnhBia": "/covers/159420.jpg",
+      "ChuDe": "Kiến thức & khoa học",
+      "ngan": "E-2-1",
+      "DongGopSach": [
+        {
+          "person": 20,
+          "VaiTro": "ChuaXacDinh",
+          "LaChinh": true
+        }
+      ]
+    },
+    {
+      "TenSach": "Thuật Ngữ Tâm Lý Học & Tâm Thần Học Anh Việt",
+      "TenNXB": "NXB Trẻ",
+      "NamXuatBan": 2026,
+      "DonGia": 0,
+      "SoQuyen": 2,
+      "MoTa": "NXB giới thiệu: “Với mong muốn đóng góp vào lĩnh vực học thuật trong ngành tâm lý tâm thần, tác giả…”",
+      "NhanKe": [
+        "bat-dau"
+      ],
+      "ISBN": "9786041283404",
+      "AnhBia": "/covers/159407.jpg",
+      "ChuDe": "Y học & sức khoẻ",
+      "ngan": "E-2-1",
+      "DongGopSach": [
+        {
+          "person": 21,
+          "VaiTro": "ChuaXacDinh",
+          "LaChinh": true
+        }
+      ]
+    },
+    {
+      "TenSach": "Kiến Thức Nền Tảng Của Em - Hỏi Đáp Về Nghệ Thuật",
+      "TenNXB": "NXB Trẻ",
+      "NamXuatBan": 2026,
+      "DonGia": 0,
+      "SoQuyen": 3,
+      "MoTa": "NXB giới thiệu: “Hỏi và đáp kiến thức - Những câu hỏi và đáp về Nghệ thuật, nội dung hỏi và…”",
+      "NhanKe": [
+        "cham-lai"
+      ],
+      "ISBN": "9786041282339",
+      "AnhBia": "/covers/159395.jpg",
+      "ChuDe": "Thiếu nhi",
+      "ngan": "E-2-1",
+      "DongGopSach": [
+        {
+          "person": 22,
+          "VaiTro": "BienSoan",
+          "LaChinh": true
+        },
+        {
+          "person": 23,
+          "VaiTro": "MinhHoa",
+          "LaChinh": false
+        }
+      ]
+    },
+    {
+      "TenSach": "Bí Mật Trong Gương",
+      "TenNXB": "NXB Trẻ",
+      "NamXuatBan": 2026,
+      "DonGia": 0,
+      "SoQuyen": 4,
+      "MoTa": "NXB giới thiệu: “Nhận lời ủy thác của bạn mình, Phu nhân Ruth Van Rydock, bà Marple có một kỳ nghỉ…”",
+      "NhanKe": [
+        "the-gioi"
+      ],
+      "ISBN": "9786041281578",
+      "AnhBia": "/covers/159406.jpg",
+      "ChuDe": "Văn học nước ngoài",
+      "ngan": "E-2-2",
+      "DongGopSach": [
+        {
+          "person": 24,
+          "VaiTro": "ChuaXacDinh",
+          "LaChinh": true
+        }
+      ]
+    },
+    {
+      "TenSach": "Bơi Giữa Ao Mưa",
+      "TenNXB": "NXB Trẻ",
+      "NamXuatBan": 2026,
+      "DonGia": 0,
+      "SoQuyen": 5,
+      "MoTa": "NXB giới thiệu: ““Một bài thánh ca dành cho người viết và người đọc.” — Oprah Daily Xuất bản lần đầu…”",
+      "NhanKe": [
+        "the-gioi"
+      ],
+      "ISBN": "9786041279346",
+      "AnhBia": "/covers/159375.jpg",
+      "ChuDe": "Văn học nước ngoài",
+      "ngan": "E-2-2",
+      "DongGopSach": [
+        {
+          "person": 25,
+          "VaiTro": "ChuaXacDinh",
+          "LaChinh": true
+        }
+      ]
+    },
+    {
+      "TenSach": "Khóc Là Tự Nhiên, Cười Là Tự Tại",
+      "TenNXB": "NXB Trẻ",
+      "NamXuatBan": 2026,
+      "DonGia": 0,
+      "SoQuyen": 2,
+      "MoTa": "NXB giới thiệu: “\"Khóc là tự nhiên, cười là tự tại\" là lời tâm tình dịu dàng dành cho những tâm…”",
+      "NhanKe": [
+        "cham-lai"
+      ],
+      "ISBN": "9786041281783",
+      "AnhBia": "/covers/159381.jpg",
+      "ChuDe": "Phát triển bản thân",
+      "ngan": "E-2-2",
+      "DongGopSach": [
+        {
+          "person": 26,
+          "VaiTro": "ChuaXacDinh",
+          "LaChinh": true
+        }
+      ]
+    },
+    {
+      "TenSach": "Chuyện Tình Thị Trấn (bìa Cứng)",
+      "TenNXB": "NXB Trẻ",
+      "NamXuatBan": 2026,
+      "DonGia": 0,
+      "SoQuyen": 3,
+      "MoTa": "NXB giới thiệu: “𝐶ℎ𝑢𝑦𝑒̣̂𝑛 𝑡𝑖̀𝑛ℎ 𝑡ℎ𝑖̣ 𝑡𝑟𝑎̂́𝑛 là tác phẩm dành cho bạn đọc tuổi trưởng thành của nhà văn Nguyễn…”",
+      "NhanKe": [
+        "cham-lai"
+      ],
+      "ISBN": "9786041282063",
+      "AnhBia": "/covers/159317.jpg",
+      "ChuDe": "Văn học Việt Nam",
+      "ngan": "E-2-3",
+      "DongGopSach": [
+        {
+          "person": 1,
+          "VaiTro": "ChuaXacDinh",
+          "LaChinh": true
+        }
+      ]
+    },
+    {
+      "TenSach": "Nhóc Tì Chăm Rồng",
+      "TenNXB": "NXB Trẻ",
+      "NamXuatBan": 2026,
+      "DonGia": 0,
+      "SoQuyen": 4,
+      "MoTa": "NXB giới thiệu: “Vào một ngày đẹp trời, nhóc tì Edward bất ngờ được cậu Morton nhờ vả một chuyện nhỏ:…”",
+      "NhanKe": [
+        "the-gioi"
+      ],
+      "ISBN": "9786041281202",
+      "AnhBia": "/covers/159379.jpg",
+      "ChuDe": "Văn học nước ngoài",
+      "ngan": "E-3-1",
+      "DongGopSach": [
+        {
+          "person": 27,
+          "VaiTro": "ChuaXacDinh",
+          "LaChinh": true
+        }
+      ]
+    },
+    {
+      "TenSach": "Cổ Tích Kinh Điển Thế Giới - Xứ Sở Phiêu Lưu",
+      "TenNXB": "NXB Trẻ",
+      "NamXuatBan": 2026,
+      "DonGia": 0,
+      "SoQuyen": 5,
+      "MoTa": "NXB giới thiệu: “Hành trình giờ đây không còn chỉ là những giấc mơ, mà trở thành những chuyến phiêu lưu…”",
+      "NhanKe": [
+        "the-gioi"
+      ],
+      "ISBN": "9786041282155",
+      "AnhBia": "/covers/159366.jpg",
+      "ChuDe": "Văn học nước ngoài",
+      "ngan": "E-3-1",
+      "DongGopSach": [
+        {
+          "person": 28,
+          "VaiTro": "ChuaXacDinh",
+          "LaChinh": true
+        }
+      ]
+    },
+    {
+      "TenSach": "Em Bước Vào Thế Giới Khoa Học - Tàu Vũ Trụ Bay Vào Không Gian Như Thế Nào?",
+      "TenNXB": "NXB Trẻ",
+      "NamXuatBan": 2026,
+      "DonGia": 0,
+      "SoQuyen": 2,
+      "MoTa": "NXB giới thiệu: “TÀU VŨ TRỤ BAY VÀO KHÔNG GIAN NHƯ THẾ NÀO? Trong không gian, tàu vũ trụ có thể…”",
+      "NhanKe": [
+        "the-gioi"
+      ],
+      "ISBN": "9786041282070",
+      "AnhBia": "/covers/159363.jpg",
+      "ChuDe": "Thiếu nhi",
+      "ngan": "E-3-1",
+      "DongGopSach": [
+        {
+          "person": 29,
+          "VaiTro": "ChuaXacDinh",
+          "LaChinh": true
+        }
+      ]
+    },
+    {
+      "TenSach": "Kể Chuyện Lễ Hội - Mùa Hè Rực Rỡ",
+      "TenNXB": "NXB Trẻ",
+      "NamXuatBan": 2026,
+      "DonGia": 0,
+      "SoQuyen": 3,
+      "MoTa": "NXB giới thiệu: “Bộ sách Kể chuyện lễ hội tiếp tục đồng hành cùng bạn đọc nhỏ tuổi qua hai tập…”",
+      "NhanKe": [
+        "cham-lai"
+      ],
+      "ISBN": "9786041282261",
+      "AnhBia": "/covers/159357.jpg",
+      "ChuDe": "Thiếu nhi",
+      "ngan": "E-3-2",
+      "DongGopSach": [
+        {
+          "person": 30,
+          "VaiTro": "ChuaXacDinh",
+          "LaChinh": true
+        }
+      ]
+    },
+    {
+      "TenSach": "Lịch Sử Việt Nam Bằng Tranh Màu, Bìa Mềm – Những Cải Cách Của Hồ Quý Ly",
+      "TenNXB": "NXB Trẻ",
+      "NamXuatBan": 2026,
+      "DonGia": 0,
+      "SoQuyen": 4,
+      "MoTa": "NXB giới thiệu: “Sau những trang sử vẻ vang chống giặc xâm lược Nguyên Mông, nhà Trần lâm vào khủng hoảng.…”",
+      "NhanKe": [
+        "cham-lai"
+      ],
+      "ISBN": "9786041282216",
+      "AnhBia": "/covers/159352.jpg",
+      "ChuDe": "Lịch sử & xã hội",
+      "ngan": "E-3-2",
+      "DongGopSach": [
+        {
+          "person": 31,
+          "VaiTro": "ChuBien",
+          "LaChinh": true
+        },
+        {
+          "person": 32,
+          "VaiTro": "Loi",
+          "LaChinh": false
+        },
+        {
+          "person": 33,
+          "VaiTro": "Tranh",
+          "LaChinh": false
+        },
+        {
+          "person": 34,
+          "VaiTro": "ToMau",
+          "LaChinh": false
+        }
+      ]
+    },
+    {
+      "TenSach": "Học Yêu Mình Ở Tuổi Trung Niên",
+      "TenNXB": "NXB Trẻ",
+      "NamXuatBan": 2026,
+      "DonGia": 0,
+      "SoQuyen": 5,
+      "MoTa": "NXB giới thiệu: “Khủng hoảng tuổi trung niên thường là đề tài của vô số câu chuyện hài hước, nhưng giai…”",
+      "NhanKe": [
+        "cham-lai"
+      ],
+      "ISBN": "9786041280793",
+      "AnhBia": "/covers/159346.jpg",
+      "ChuDe": "Phát triển bản thân",
+      "ngan": "E-3-2",
+      "DongGopSach": [
+        {
+          "person": 35,
+          "VaiTro": "ChuaXacDinh",
+          "LaChinh": true
+        }
+      ]
+    },
+    {
+      "TenSach": "Văn Học Thiếu Nhi - Cánh Cam Và Mùa Hè",
+      "TenNXB": "NXB Trẻ",
+      "NamXuatBan": 2026,
+      "DonGia": 0,
+      "SoQuyen": 2,
+      "MoTa": "NXB giới thiệu: “Cánh Cam và mùa hè là câu chuyện sinh động kể về hành trình của Cánh Cam -…”",
+      "NhanKe": [
+        "cham-lai"
+      ],
+      "ISBN": "9786041281547",
+      "AnhBia": "/covers/159332.jpg",
+      "ChuDe": "Văn học Việt Nam",
+      "ngan": "E-3-3",
+      "DongGopSach": [
+        {
+          "person": 36,
+          "VaiTro": "ChuaXacDinh",
+          "LaChinh": true
+        }
+      ]
+    },
+    {
+      "TenSach": "Văn Học Thiếu Nhi - Xóm Sa Kê Có Xa Không?",
+      "TenNXB": "NXB Trẻ",
+      "NamXuatBan": 2026,
+      "DonGia": 0,
+      "SoQuyen": 3,
+      "MoTa": "NXB giới thiệu: “Chú bé Sa Kê, 10 tuổi, bất ngờ theo ba mẹ rời thành phố về sống ở quê…”",
+      "NhanKe": [
+        "cham-lai"
+      ],
+      "ISBN": "9786041281554",
+      "AnhBia": "/covers/159333.jpg",
+      "ChuDe": "Văn học Việt Nam",
+      "ngan": "E-4-1",
+      "DongGopSach": [
+        {
+          "person": 37,
+          "VaiTro": "ChuaXacDinh",
+          "LaChinh": true
+        }
+      ]
+    },
+    {
+      "TenSach": "Truyện Tâm Lý Học Đường: Hội Chứng Kẻ Mạo Danh",
+      "TenNXB": "NXB Trẻ",
+      "NamXuatBan": 2026,
+      "DonGia": 0,
+      "SoQuyen": 4,
+      "MoTa": "NXB giới thiệu: “Tập truyện Hội chứng Kẻ mạo danh được viết ra từ những lời kể thật của học sinh…”",
+      "NhanKe": [
+        "cham-lai"
+      ],
+      "ISBN": "9786041280557",
+      "AnhBia": "/covers/159326.jpg",
+      "ChuDe": "Phát triển bản thân",
+      "ngan": "E-4-1",
+      "DongGopSach": [
+        {
+          "person": 38,
+          "VaiTro": "ChuaXacDinh",
+          "LaChinh": true
+        },
+        {
+          "person": 39,
+          "VaiTro": "ChuaXacDinh",
+          "LaChinh": false
+        }
+      ]
+    },
+    {
+      "TenSach": "Hành Trình Khám Phá - Sét",
+      "TenNXB": "NXB Trẻ",
+      "NamXuatBan": 2026,
+      "DonGia": 0,
+      "SoQuyen": 5,
+      "MoTa": "NXB giới thiệu: ““Hành trình khám phá” là bộ sách về những điều lý thú trong thế giới quanh ta. Bộ…”",
+      "NhanKe": [
+        "cham-lai"
+      ],
+      "ISBN": "9786041281684",
+      "AnhBia": "/covers/159311.jpg",
+      "ChuDe": "Thiếu nhi",
+      "ngan": "E-4-1",
+      "DongGopSach": [
+        {
+          "person": 40,
+          "VaiTro": "ChuaXacDinh",
+          "LaChinh": true
+        }
+      ]
+    },
+    {
+      "TenSach": "Kiến Văn Tiểu Lục",
+      "TenNXB": "NXB Trẻ",
+      "NamXuatBan": 2026,
+      "DonGia": 0,
+      "SoQuyen": 2,
+      "MoTa": "NXB giới thiệu: “Kiến văn tiểu lục là một tác phẩm có giá trị về văn học, địa lý, lịch sử…”",
+      "NhanKe": [
+        "cham-lai"
+      ],
+      "ISBN": "9786041281561",
+      "AnhBia": "/covers/159319.jpg",
+      "ChuDe": "Văn hoá & khảo cứu",
+      "ngan": "E-4-2",
+      "DongGopSach": [
+        {
+          "person": 41,
+          "VaiTro": "ChuaXacDinh",
+          "LaChinh": true
+        }
+      ]
+    },
+    {
+      "TenSach": "Giấc Mơ: Phá Kỷ Lục Champions League",
+      "TenNXB": "NXB Trẻ",
+      "NamXuatBan": 2026,
+      "DonGia": 0,
+      "SoQuyen": 3,
+      "MoTa": "NXB giới thiệu: “Carlo Ancelotti, một trong những huấn luyện viên vĩ đại nhất của bóng đá đương thời, kể lại…”",
+      "NhanKe": [
+        "bat-dau"
+      ],
+      "ISBN": "9786041281257",
+      "AnhBia": "/covers/159305.jpg",
+      "ChuDe": "Kinh tế & kỹ năng",
+      "ngan": "E-4-2",
+      "DongGopSach": [
+        {
+          "person": 42,
+          "VaiTro": "ChuaXacDinh",
+          "LaChinh": true
+        },
+        {
+          "person": 43,
+          "VaiTro": "ChuaXacDinh",
+          "LaChinh": false
+        }
+      ]
+    },
+    {
+      "TenSach": "Là Tôi, Nhưng Tốt Hơn",
+      "TenNXB": "NXB Trẻ",
+      "NamXuatBan": 2026,
+      "DonGia": 0,
+      "SoQuyen": 4,
+      "MoTa": "NXB giới thiệu: “LÀ TÔI, NHƯNG TỐT HƠN - GIẢI MÃ KHẢ NĂNG THAY ĐỔI TÍNH CÁCH là một cuốn sách…”",
+      "NhanKe": [
+        "cham-lai"
+      ],
+      "ISBN": "9786041280601",
+      "AnhBia": "/covers/159298.jpg",
+      "ChuDe": "Phát triển bản thân",
+      "ngan": "E-4-2",
+      "DongGopSach": [
+        {
+          "person": 44,
+          "VaiTro": "ChuaXacDinh",
+          "LaChinh": true
+        }
+      ]
+    },
+    {
+      "TenSach": "Nghề Truyền Thông Thị Giác: Truyền Sao Cho Thông",
+      "TenNXB": "NXB Trẻ",
+      "NamXuatBan": 2026,
+      "DonGia": 0,
+      "SoQuyen": 5,
+      "MoTa": "NXB giới thiệu: “Là tập hợp các bài viết ngắn của anh Phan Trọng Bình – một cái tên quen thuộc…”",
+      "NhanKe": [
+        "bat-dau"
+      ],
+      "ISBN": "9786041280618",
+      "AnhBia": "/covers/159288.jpg",
+      "ChuDe": "Kinh tế & kỹ năng",
+      "ngan": "E-4-3",
+      "DongGopSach": [
+        {
+          "person": 45,
+          "VaiTro": "ChuaXacDinh",
+          "LaChinh": true
+        }
+      ]
+    }
+  ]
+}
