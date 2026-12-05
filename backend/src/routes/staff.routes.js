@@ -1,7 +1,7 @@
 const { Router } = require("express");
 const multer = require("multer");
 const { checkJson } = require("../middleware/auth.js");
-const { desk, handoff, receiveReturn, reject, renew } = require("../controllers/borrowing.controller.js");
+const { desk, handoff, receiveReturn, confirmFinePaid, reject, renew } = require("../controllers/borrowing.controller.js");
 const { statistics } = require("../controllers/statistics.controller.js");
 const { archiveBook, createBook, listBooks, updateBook } = require("../controllers/books.controller.js");
 const { archivePublisher, createPublisher, listPublishers, updatePublisher } = require("../controllers/publisher.controller.js");
@@ -35,6 +35,7 @@ router.put("/catalog/:kind/:id", catalog.update);
 router.post("/requests/:id/handoff", handoff);
 router.post("/requests/:id/reject", reject);
 router.post("/loans/:id/return", receiveReturn);
+router.post("/loans/:id/fine-paid", confirmFinePaid);
 router.post("/loans/:id/renew", renew);
 router.get("/books", listBooks);
 router.delete("/books/:id", archiveBook);

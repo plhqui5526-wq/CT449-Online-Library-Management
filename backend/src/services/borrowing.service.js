@@ -11,11 +11,13 @@ const policyStart = new Date("2026-12-02T11:37:28+07:00");
 const dailyFine = 5000;
 
 function loanPenalty(loan, now) {
-  if (!loan.ngayHenTra) return { soNgayTre: 0, tienPhat: 0 };
-  // Lượt đã trả dừng tính ở ngày nhận trả. Lượt còn mở tính đến lúc đọc.
-  const end = loan.ngayTra || now;
-  const soNgayTre = Math.max(0, Math.ceil((end - loan.ngayHenTra) / day));
-  const tienPhat = loan.ngayMuon >= policyStart ? soNgayTre * dailyFine : 0;
+  let soNgayTre = 0;
+  if (loan.ngayHenTra) {
+    const end = loan.ngayTra || now;
+    soNgayTre = Math.max(0, Math.ceil((end - loan.ngayHenTra) / day));
+  }
+  let tienPhat = loan.ngayMuon >= policyStart ? soNgayTre * dailyFine : 0;
+  if (loan.ngayTra && loan.TienPhat != null) tienPhat = loan.TienPhat;
   return { soNgayTre, tienPhat };
 }
 
@@ -219,25 +221,55 @@ async function renew(_id) {
   return loan.ngayHenTra;
 }
 
-async function receiveReturn(_id, maNhanVienNhan) {
+async function receiveReturn(_id, maNhanVienNhan, TinhTrangTra = "BINH_THUONG", DaDongPhat = false) {
   const loan = await TheoDoiMuonSach.findById(_id);
-  if (!loan || loan.ngayTra) throw new ApiError(409, "Không tìm thấy lượt mượn chưa trả.");
+  if (!loan || loan.ngayTra) throw new ApiError(409, "Không tìm thấy lượt mượn chưa kết thúc.");
+  if (!["BINH_THUONG", "HU_HONG", "MAT_SACH"].includes(TinhTrangTra) || typeof DaDongPhat !== "boolean") {
+    throw new ApiError(400, "Tình trạng sách hoặc trạng thái đóng phạt chưa hợp lệ.");
+  }
+  const book = await Sach.findById(loan.maSach);
+  if (!book) throw new ApiError(404, "Không tìm thấy đầu sách của lượt mượn.");
 
-  loan.ngayTra = new Date();
+  const now = new Date();
+  const { soNgayTre, tienPhat } = loanPenalty(loan, now);
+  let tongPhat = tienPhat;
+  if (TinhTrangTra === "HU_HONG") {
+    tongPhat += book.DonGia * 0.5;
+  } else if (TinhTrangTra === "MAT_SACH") {
+    if (book.SoQuyen < 1) throw new ApiError(409, "Đầu sách không còn quyển để ghi nhận mất.");
+    tongPhat += book.DonGia;
+    book.SoQuyen -= 1;
+    await book.save();
+  }
+
+  loan.ngayTra = now;
   loan.maNhanVienNhan = maNhanVienNhan;
-  // Chỉ cấm mượn sau khi trả trễ nếu lượt này thuộc chính sách mới.
+  loan.TinhTrangTra = TinhTrangTra;
+  loan.TienPhat = tongPhat;
+  loan.DaDongPhat = tongPhat > 0 && DaDongPhat;
+  // Giữ quy định cấm mượn theo thời điểm kết thúc lượt quá hạn.
   if (loan.ngayMuon >= policyStart && loan.ngayHenTra && loan.ngayTra > loan.ngayHenTra) {
     loan.camMuonDenNgay = banEnd(loan.ngayTra);
   }
   await loan.save();
 
-  const penalty = loanPenalty(loan, loan.ngayTra);
   return {
     ngayTra: loan.ngayTra,
-    soNgayTre: penalty.soNgayTre,
-    tienPhat: penalty.tienPhat,
+    soNgayTre,
+    tienPhat: tongPhat,
+    TinhTrangTra,
+    DaDongPhat: loan.DaDongPhat,
     camMuonDenNgay: loan.camMuonDenNgay || null,
   };
+}
+
+async function confirmFinePaid(_id) {
+  const loan = await TheoDoiMuonSach.findById(_id);
+  if (!loan || !loan.ngayTra || loanPenalty(loan, loan.ngayTra).tienPhat <= 0) {
+    throw new ApiError(409, "Lượt đã kết thúc phải có tiền phạt để xác nhận đã thu.");
+  }
+  loan.DaDongPhat = true;
+  await loan.save();
 }
 
 async function ensureNoOpenBorrowing(filter) {
@@ -250,4 +282,4 @@ async function ensureNoOpenBorrowing(filter) {
   }
 }
 
-module.exports = { activity, createRequest, cancel, reject, handoff, renew, receiveReturn, ensureNoOpenBorrowing, loanPenalty };
+module.exports = { activity, createRequest, cancel, reject, handoff, renew, receiveReturn, confirmFinePaid, ensureNoOpenBorrowing, loanPenalty };

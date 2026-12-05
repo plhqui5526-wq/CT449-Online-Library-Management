@@ -40,13 +40,18 @@ async function handoff(req, res) {
   });
 }
 
-// Ghi thời điểm và nhân viên nhận trả vào lượt mượn.
+// Kết thúc lượt và ghi tình trạng sách, tiền phạt nếu có.
 async function receiveReturn(req, res) {
-  const data = await borrowing.receiveReturn(req.params.id, req.user._id);
-  const message = data.tienPhat
-    ? "Đã nhận trả sách. Tiền phạt: " + data.tienPhat.toLocaleString("vi-VN") + " đ."
-    : "Đã nhận trả sách.";
+  const { TinhTrangTra, DaDongPhat } = req.body ?? {};
+  const data = await borrowing.receiveReturn(req.params.id, req.user._id, TinhTrangTra, DaDongPhat);
+  let message = data.TinhTrangTra === "MAT_SACH" ? "Đã ghi nhận mất sách." : "Đã nhận trả sách.";
+  if (data.tienPhat) message += " Tiền phạt: " + data.tienPhat.toLocaleString("vi-VN") + " đ.";
   res.json({ data, message });
+}
+
+async function confirmFinePaid(req, res) {
+  await borrowing.confirmFinePaid(req.params.id);
+  res.json({ message: "Đã xác nhận thu tiền phạt." });
 }
 
 async function renew(req, res) {
@@ -54,4 +59,4 @@ async function renew(req, res) {
   res.json({ data: { ngayHenTra }, message: "Đã gia hạn thêm 7 ngày." });
 }
 
-module.exports = { desk, readerActivity, createRequest, cancel, reject, handoff, receiveReturn, renew };
+module.exports = { desk, readerActivity, createRequest, cancel, reject, handoff, receiveReturn, confirmFinePaid, renew };

@@ -15,7 +15,9 @@ async function publicReviews(maSach) {
 }
 
 async function myReview(maDocGia, maSach) {
-  const returned = await TheoDoiMuonSach.findOne({ maDocGia, maSach, ngayTra: { $ne: null } }).select("_id");
+  const returned = await TheoDoiMuonSach.findOne({
+    maDocGia, maSach, ngayTra: { $ne: null }, TinhTrangTra: { $ne: "MAT_SACH" },
+  }).select("_id");
   const review = await DanhGia.findOne({ maDocGia, maSach });
   return { eligible: Boolean(returned), review };
 }

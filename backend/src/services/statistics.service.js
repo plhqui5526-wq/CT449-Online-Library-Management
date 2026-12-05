@@ -13,7 +13,9 @@ async function getStatistics() {
   const books = await Sach.find().select("TenSach SoQuyen DangHienThi");
   const readers = await DocGia.countDocuments({ HoatDong: true });
   const pending = await YeuCauMuon.countDocuments({ TrangThai: "CHO_XU_LY" });
-  const loans = await TheoDoiMuonSach.find().select("maDocGia maSach ngayMuon ngayHenTra ngayTra camMuonDenNgay");
+  const loans = await TheoDoiMuonSach.find().select(
+    "maDocGia maSach ngayMuon ngayHenTra ngayTra camMuonDenNgay TinhTrangTra TienPhat",
+  );
 
   const current = { titles: 0, copies: 0, readers, pending, borrowing: 0, overdue: 0, dueSoon: 0, banned: 0 };
   const period = { borrowed: 0, returned: 0, returnFine: 0 };
@@ -41,7 +43,7 @@ async function getStatistics() {
       }
       openFine += loanPenalty(loan, now).tienPhat;
     } else if (loan.ngayTra >= from && loan.ngayTra <= now) {
-      period.returned++;
+      if (loan.TinhTrangTra !== "MAT_SACH") period.returned++;
       period.returnFine += loanPenalty(loan, now).tienPhat;
     }
     // Một lượt đã giao vẫn được tính dù sách đã được trả trong cùng kỳ.

@@ -13,6 +13,9 @@ const TheoDoiMuonSachSchema = new Schema({
     maNhanVienGiao: { type: Schema.Types.ObjectId, ref: "NhanVien" },
     maNhanVienNhan: { type: Schema.Types.ObjectId, ref: "NhanVien" },
     camMuonDenNgay: Date,
+    TinhTrangTra: { type: String, enum: ["BINH_THUONG", "HU_HONG", "MAT_SACH"] },
+    TienPhat: { type: Number, min: 0 },
+    DaDongPhat: { type: Boolean, default: false },
 });
 
 // Partial index chỉ đưa lượt chưa trả vào chỉ mục duy nhất. Vì vậy mỗi cặp
