@@ -5,15 +5,18 @@ import Auth from "../views/Auth.vue";
 import ReaderAccount from "../views/ReaderAccount.vue";
 import StaffDesk from "../views/StaffDesk.vue";
 import StaffStatistics from "../views/StaffStatistics.vue";
+import StaffReviews from "../views/StaffReviews.vue";
+import BookManagement from "../views/BookManagement.vue";
 import Management from "../views/Management.vue";
+import CatalogManagement from "../views/CatalogManagement.vue";
 import { auth } from "../services/auth.service.js";
 
 const router = createRouter({
   history: createWebHistory(),
   // Cuộn đến đúng mục khi điều hướng đi kèm dấu #.
-  scrollBehavior(to, from, savedPosition) {
-    if (savedPosition) return savedPosition;
-    return to.hash ? { el: to.hash } : { top: 0 };
+  scrollBehavior(to) {
+    if (to.hash) return { el: to.hash };
+    return { top: 0 };
   },
   routes: [
     { path: "/", component: HomeView },
@@ -23,6 +26,9 @@ const router = createRouter({
     { path: "/tai-khoan", component: ReaderAccount, meta: { role: "reader" } },
     { path: "/thu-thu", component: StaffDesk, meta: { role: "staff" } },
     { path: "/thong-ke", component: StaffStatistics, meta: { role: "staff" } },
+    { path: "/quan-ly/reviews", component: StaffReviews, meta: { role: "staff" } },
+    { path: "/quan-ly/danh-muc", component: CatalogManagement, meta: { role: "staff" } },
+    { path: "/quan-ly/books", component: BookManagement, meta: { role: "staff" } },
     { path: "/quan-ly/:kind", component: Management, meta: { role: "staff" } },
   ],
 });

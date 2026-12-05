@@ -5,23 +5,80 @@ import BookCard from "../components/BookCard.vue";
 import BookCover from "../components/BookCover.vue";
 import { api } from "../services/api.js";
 import { auth } from "../services/auth.service.js";
-import { getBook } from "../services/catalog.service.js";
 
 const route = useRoute();
 const book = ref(null);
 const related = ref([]);
 const error = ref("");
+const reviews = ref({ total: 0, reviews: [] });
+const readerReview = ref(null);
+const reviewForm = ref({ Diem: 5, NhanXet: "" });
+const favorite = ref(null);
+
+async function loadReviews() {
+  const bookId = book.value._id;
+  const response = await api.get("/books/" + bookId + "/reviews");
+  reviews.value = response.data.data;
+
+  // Chỉ phiên độc giả mới có dữ liệu đánh giá cá nhân.
+  if (auth.user?.role === "reader") {
+    const personal = await api.get("/me/reviews/" + bookId);
+    readerReview.value = personal.data.data;
+    const review = readerReview.value.review;
+    if (review) reviewForm.value = { Diem: review.Diem, NhanXet: review.NhanXet };
+    else reviewForm.value = { Diem: 5, NhanXet: "" };
+  }
+}
+
+async function loadFavorite() {
+  const { data } = await api.get("/me/favorites");
+  favorite.value = data.data.some(item => item._id === book.value._id);
+}
 
 onMounted(async () => {
   try {
-    // App gắn key theo đường dẫn, nên đổi mã sách sẽ mở lại view với id mới.
-    const result = await getBook(route.params.id);
-    book.value = result.data;
-    related.value = result.related;
+    const response = await api.get("/books/" + route.params.id);
+    book.value = response.data.data;
+    related.value = response.data.related;
+    await loadReviews();
+    if (auth.user?.role === "reader") await loadFavorite();
   } catch (e) {
     error.value = e.response?.data?.message || "Không thể tải thông tin sách.";
   }
 });
+
+async function saveReview() {
+  error.value = "";
+  try {
+    await api.put("/me/reviews/" + book.value._id, reviewForm.value);
+    await loadReviews();
+  } catch (e) {
+    error.value = e.response?.data?.message || "Không thể cập nhật đánh giá.";
+  }
+}
+
+async function removeReview() {
+  if (!confirm("Xóa đánh giá của bạn về sách này?")) return;
+  error.value = "";
+  try {
+    await api.delete("/me/reviews/" + book.value._id, { data: {} });
+    await loadReviews();
+  } catch (e) {
+    error.value = e.response?.data?.message || "Không thể cập nhật đánh giá.";
+  }
+}
+
+async function toggleFavorite() {
+  const path = "/me/favorites/" + book.value._id;
+  error.value = "";
+  try {
+    if (favorite.value) await api.delete(path, { data: {} });
+    else await api.put(path, {});
+    await loadFavorite();
+  } catch (e) {
+    error.value = e.response?.data?.message || "Không thể cập nhật tủ sách.";
+  }
+}
 
 async function requestBook() {
   try {
@@ -70,13 +127,40 @@ async function requestBook() {
         Gửi yêu cầu mượn
       </button>
       <RouterLink v-else-if="!auth.user" class="button-link full-button" to="/dang-nhap">Đăng nhập để mượn sách</RouterLink>
+      <button v-if="auth.user?.role === 'reader' && favorite !== null" type="button" class="secondary full-button" @click="toggleFavorite">
+        {{ favorite ? "Bỏ lưu sách" : "Lưu sách" }}
+      </button>
     </div>
   </article>
 
+  <section v-if="book" class="section-rule" aria-labelledby="reviews-title">
+    <header class="section-heading"><h2 id="reviews-title">Đánh giá của bạn đọc</h2></header>
+    <p v-if="reviews.total"><strong>{{ reviews.average.toLocaleString("vi-VN", { maximumFractionDigits: 1 }) }}/5 sao</strong> · {{ reviews.total }} đánh giá</p>
+    <p v-else class="empty">Chưa có đánh giá công khai.</p>
+    <article v-for="item in reviews.reviews" :key="item._id" class="notice">
+      <strong>{{ item.Diem }}/5 sao</strong> · {{ new Date(item.NgayDanhGia).toLocaleDateString("vi-VN") }}
+      <p v-if="item.NhanXet" class="description">{{ item.NhanXet }}</p>
+    </article>
+    <form v-if="readerReview?.eligible" class="panel fields" @submit.prevent="saveReview">
+      <h3 class="full">{{ readerReview.review ? "Chỉnh sửa đánh giá của bạn" : "Đánh giá sách" }}</h3>
+      <p v-if="readerReview.review?.An" class="notice full">Đánh giá đang ẩn. Bạn vẫn có thể chỉnh sửa hoặc xóa.</p>
+      <label>Điểm đánh giá
+        <select v-model="reviewForm.Diem"><option v-for="score in 5" :key="score" :value="score">{{ score }} sao</option></select>
+      </label>
+      <label class="full">Nhận xét (không bắt buộc)
+        <textarea v-model="reviewForm.NhanXet" rows="3" maxlength="1000"></textarea>
+      </label>
+      <div class="actions full">
+        <button type="submit">Lưu đánh giá</button>
+        <button v-if="readerReview.review" type="button" class="secondary" @click="removeReview">Xóa đánh giá</button>
+      </div>
+    </form>
+    <p v-else-if="readerReview" class="muted">Bạn có thể đánh giá sau khi đã mượn và trả đầu sách này.</p>
+  </section>
+
   <section v-if="related.length" class="section-rule related">
     <header class="section-heading">
-      <p class="eyebrow accent">Cùng một góc đọc</p>
-      <h2>Có thể bạn cũng muốn đọc</h2>
+      <h2>Sách liên quan</h2>
     </header>
     <div class="book-grid">
       <BookCard v-for="item in related" :key="item._id" :book="item" />

@@ -3,32 +3,41 @@ import { computed, onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
 import ReaderFields from "../components/ReaderFields.vue";
 import { api } from "../services/api.js";
-import { getShelves } from "../services/catalog.service.js";
 
-// Một view dùng bốn nhóm CRUD của backend. key trong App mở lại view khi đổi nhóm.
+// Các danh mục dùng chung bảng và biểu mẫu. key trong App mở lại view khi đổi nhóm.
 const kind = useRoute().params.kind;
-const titles = { books: "Sách", publishers: "Nhà xuất bản", readers: "Độc giả", employees: "Nhân viên" };
-const title = Object.hasOwn(titles, kind) ? titles[kind] : "";
-const path = `/staff/${kind}`;
+let title = "";
+let path = "";
+if (kind === "publishers") {
+  title = "Nhà xuất bản";
+  path = "/staff/publishers";
+} else if (kind === "readers") {
+  title = "Độc giả";
+  path = "/staff/readers";
+} else if (kind === "employees") {
+  title = "Nhân viên";
+  path = "/staff/employees";
+} else if (kind === "notices") {
+  title = "Thông báo";
+  path = "/staff/notices";
+}
 
 const records = ref([]);
-const publishers = ref([]);
-const shelves = ref([]);
 const form = ref(null);
 const query = ref("");
 const error = ref("");
 const formError = ref("");
 
 function name(row) {
-  if (kind === "books") return row.TenSach;
   if (kind === "publishers") return row.TenNXB;
   if (kind === "employees") return row.hoTenNV;
+  if (kind === "notices") return row.TieuDe;
   return row.HoLot + " " + row.Ten;
 }
 
 function active(row) {
-  // Bốn API dùng các thuộc tính khác nhau để thể hiện một bản ghi còn sử dụng.
-  if (kind === "books") return row.DangHienThi;
+  // Sách và thông báo cùng dùng cờ hiển thị, mỗi bản ghi có thể tra cứu từ màn quản lý.
+  if (kind === "notices") return row.DangHienThi;
   if (kind === "publishers") return !row.NgungSuDung;
   if (kind === "readers") return row.HoatDong;
   return true;
@@ -52,19 +61,8 @@ async function load() {
   }
 }
 
-onMounted(async () => {
-  if (!title) return;
-  await load();
-  if (kind !== "books") return;
-
-  try {
-    // Chỉ biểu mẫu sách cần danh sách nhà xuất bản và nhãn kệ.
-    const { data } = await api.get("/staff/publishers");
-    publishers.value = data.data.filter((item) => !item.NgungSuDung);
-    shelves.value = (await getShelves()).filter((item) => item.id !== "tat-ca");
-  } catch (e) {
-    error.value = e.response?.data?.message || "Không thể tải nhà xuất bản hoặc kệ sách.";
-  }
+onMounted(() => {
+  if (title) load();
 });
 
 function edit(row = {}) {
@@ -72,26 +70,13 @@ function edit(row = {}) {
 
   // Chỉ sao chép trường nhập. _id dùng cho URL PUT và được tách khỏi JSON khi lưu.
   const _id = row._id;
-  if (kind === "books") {
-    form.value = {
-      _id,
-      TenSach: row.TenSach || "",
-      "NguonGoc/TacGia": row["NguonGoc/TacGia"] || "",
-      maNXB: row.maNXB || "",
-      NamXuatBan: row.NamXuatBan ?? "",
-      DonGia: row.DonGia ?? 0,
-      SoQuyen: row.SoQuyen ?? 0,
-      ChuDe: row.ChuDe || "",
-      NhanKe: [...(row.NhanKe || [])],
-      ViTriKe: row.ViTriKe || "",
-      AnhBia: row.AnhBia || "",
-      MoTa: row.MoTa || "",
-    };
-  } else if (kind === "publishers") {
+  if (kind === "publishers") {
     form.value = { _id, TenNXB: row.TenNXB || "", DiaChi: row.DiaChi || "" };
   } else if (kind === "readers") {
     const { HoLot, Ten, NgaySinh, Phai, DiaChi, DienThoai } = row;
     form.value = { _id, HoLot, Ten, NgaySinh: NgaySinh.slice(0, 10), Phai: Phai || "", DiaChi, DienThoai };
+  } else if (kind === "notices") {
+    form.value = { _id, TieuDe: row.TieuDe || "", NoiDung: row.NoiDung || "", DangHienThi: row.DangHienThi ?? true };
   } else {
     form.value = {
       _id,
@@ -107,18 +92,14 @@ function edit(row = {}) {
 
 async function save() {
   formError.value = "";
-  // Giữ object form để người dùng sửa lại nếu backend báo lỗi.
-  const { _id, ...body } = form.value;
-  if (kind === "books" && body.NamXuatBan === "") delete body.NamXuatBan;
-  if (kind === "employees" && _id && !body.password) delete body.password;
+  const body = { ...form.value };
+  const id = body._id;
+  delete body._id;
+  if (kind === "employees" && id && !body.password) delete body.password;
 
   try {
-    // Có mã thì sửa bản ghi đó; chưa có mã thì yêu cầu backend tạo mới.
-    if (_id) {
-      await api.put(`${path}/${_id}`, body);
-    } else {
-      await api.post(path, body);
-    }
+    if (id) await api.put(path + "/" + id, body);
+    else await api.post(path, body);
 
     form.value = null;
     await load();
@@ -144,9 +125,7 @@ async function archive(row) {
 
 <template>
   <header class="page-heading">
-    <p class="eyebrow accent">Mục Lục / Quản lý thư viện</p>
-    <h1>{{ title ? title + "." : "Không tìm thấy mục quản lý" }}</h1>
-    <p v-if="title" class="muted">Xem và cập nhật thông tin {{ title.toLowerCase() }} trong thư viện.</p>
+    <h1>{{ title || "Không tìm thấy mục quản lý" }}</h1>
   </header>
 
   <template v-if="title">
@@ -160,35 +139,16 @@ async function archive(row) {
     <form v-if="form" class="panel fields" @submit.prevent="save">
       <h2 class="full">{{ form._id ? "Chỉnh sửa" : "Thêm mới" }}</h2>
 
-      <!-- v-model.number gửi giá tiền, năm và số lượng dưới dạng số khi ô có giá trị. -->
-      <template v-if="kind === 'books'">
-        <label>Tên sách <input v-model.trim="form.TenSach" required /></label>
-        <label>Nguồn gốc hoặc tác giả <input v-model.trim="form['NguonGoc/TacGia']" required /></label>
-        <label>Nhà xuất bản
-          <select v-model="form.maNXB" required>
-            <option value="" disabled>Chọn nhà xuất bản</option>
-            <option v-for="item in publishers" :key="item._id" :value="item._id">{{ item.TenNXB }}</option>
-          </select>
-        </label>
-        <label>Năm xuất bản <input v-model.number="form.NamXuatBan" type="number" min="1" /></label>
-        <label>Đơn giá <input v-model.number="form.DonGia" type="number" min="0" required /></label>
-        <label>Số quyển <input v-model.number="form.SoQuyen" type="number" min="0" required /></label>
-        <label>Chủ đề <input v-model.trim="form.ChuDe" /></label>
-        <label>Vị trí kệ <input v-model.trim="form.ViTriKe" /></label>
-        <label>Đường dẫn ảnh bìa <input v-model.trim="form.AnhBia" placeholder="/covers/ten-sach.jpg" /></label>
-        <label>Mô tả <textarea v-model="form.MoTa" rows="3"></textarea></label>
-        <fieldset class="full">
-          <legend>Nhãn kệ</legend>
-          <label v-for="shelf in shelves" :key="shelf.id" class="check">
-            <input v-model="form.NhanKe" type="checkbox" :value="shelf.id" /> {{ shelf.name }}
-          </label>
-        </fieldset>
-      </template>
-      <template v-else-if="kind === 'publishers'">
+      <template v-if="kind === 'publishers'">
         <label>Tên nhà xuất bản <input v-model.trim="form.TenNXB" required /></label>
         <label>Địa chỉ <input v-model.trim="form.DiaChi" required /></label>
       </template>
       <ReaderFields v-else-if="kind === 'readers'" :form="form" />
+      <template v-else-if="kind === 'notices'">
+        <label class="full">Tiêu đề <input v-model.trim="form.TieuDe" maxlength="150" required /></label>
+        <label class="full">Nội dung <textarea v-model.trim="form.NoiDung" maxlength="4000" rows="4" required></textarea></label>
+        <label class="check"><input v-model="form.DangHienThi" type="checkbox" /> Hiển thị trên trang chủ</label>
+      </template>
       <template v-else>
         <label>Họ và tên <input v-model.trim="form.hoTenNV" required /></label>
         <label>Tên đăng nhập <input v-model.trim="form.usernameNV" required /></label>
@@ -216,16 +176,18 @@ async function archive(row) {
           <tr v-for="row in rows" :key="row._id">
             <td>
               <strong>{{ name(row) }}</strong>
-              <p v-if="!active(row)">Đã ngừng sử dụng</p>
+              <p v-if="!active(row)">{{ kind === "notices" ? "Đang ẩn" : "Đã ngừng sử dụng" }}</p>
             </td>
-            <td v-if="kind === 'books'">Còn {{ row.SoQuyenCon }} / {{ row.SoQuyen }} quyển</td>
-            <td v-else-if="kind === 'publishers'">{{ row.DiaChi }}</td>
+            <td v-if="kind === 'publishers'">{{ row.DiaChi }}</td>
             <td v-else-if="kind === 'readers'">{{ row.DienThoai }} · {{ row.DiaChi }}</td>
+            <td v-else-if="kind === 'notices'">
+              {{ new Date(row.NgayDang).toLocaleDateString("vi-VN") }} · {{ row.maNhanVienDang?.hoTenNV || "Chưa ghi nhận" }}
+            </td>
             <td v-else>{{ row.chucVu }} · {{ row.soDienThoai }} · {{ row.diaChi }}</td>
             <td>
-              <div v-if="active(row)" class="actions">
+              <div v-if="kind === 'notices' || active(row)" class="actions">
                 <button @click="edit(row)">Sửa</button>
-                <button v-if="kind !== 'employees'" class="secondary" @click="archive(row)">Ngừng sử dụng</button>
+                <button v-if="kind !== 'employees' && kind !== 'notices'" class="secondary" @click="archive(row)">Ngừng sử dụng</button>
               </div>
             </td>
           </tr>

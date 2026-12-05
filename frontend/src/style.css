@@ -18,7 +18,7 @@
 }
 
 body {
-  margin: 0; /* Để dải đầu trang phủ tới mép cửa sổ. */
+  margin: 0; /* Để nền trang phủ tới mép cửa sổ. */
   font-size: 14px; /* Cỡ chữ chung cho nội dung. */
 }
 
@@ -93,6 +93,13 @@ main.container {
   min-height: 54vh; /* Giữ chân trang thấp hơn trên những trang ít nội dung. */
 }
 
+.banner {
+  background-color: var(--green);
+  width: 100%;
+  height: 20px;
+  margin: 0;
+}
+
 .muted {
   color: var(--muted); /* Dùng cho tác giả, mô tả và thông tin phụ. */
 }
@@ -105,16 +112,6 @@ main.container {
   font-size: 0.7rem; /* Nhãn đi kèm nhỏ hơn tiêu đề. */
   letter-spacing: 0.12em; /* Tách chữ để nhãn in hoa dễ đọc. */
   text-transform: uppercase; /* Dùng cùng kiểu nhãn cho các khu vực. */
-}
-
-.announcement {
-  padding: 8px 16px; /* Tạo dải xanh mảnh phía trên thanh điều hướng. */
-  background: #294337; /* Màu xanh tối của bản gốc. */
-  color: #f2f3e8; /* Chữ sáng trên dải đầu trang. */
-  text-align: center; /* Giữ câu giới thiệu ở giữa. */
-  font-size: 0.62rem; /* Dòng nhãn nhỏ, không lấn át tên thư viện. */
-  letter-spacing: 0.16em; /* Tạo độ thoáng cho chữ in hoa. */
-  text-transform: uppercase; /* Giữ dáng chữ của dải nhận diện. */
 }
 
 .site-header,
@@ -136,7 +133,7 @@ main.container {
 }
 
 .brand {
-  display: flex; /* Đặt dấu ba gáy sách cạnh chữ Mục Lục. */
+  display: flex; /* Đặt biểu tượng ba gáy sách cạnh tên Quí Quí. */
   align-items: center; /* Căn giữa dấu và tên theo chiều dọc. */
   gap: 15px; /* Chừa khoảng giữa hình và chữ. */
   font-family: var(--serif); /* Đồng bộ với tiêu đề các trang. */
@@ -189,7 +186,6 @@ main.container {
 }
 
 .site-nav a:hover,
-.site-nav .explore.router-link-exact-active,
 .user-nav a:hover,
 .staff-nav a.router-link-exact-active {
   text-decoration: underline; /* Đánh dấu mục đang mở hoặc đang được trỏ chuột. */
@@ -204,7 +200,7 @@ main.container {
 }
 
 .staff-nav {
-  padding-block: 10px; /* Tạo hàng thao tác dành cho nhân viên. */
+  padding-block: 10px; /* Chừa khoảng giữa menu nhân viên và đường kẻ. */
   border-bottom: 1px solid var(--line); /* Phân biệt hàng quản lý với nội dung bên dưới. */
 }
 
@@ -219,23 +215,14 @@ main.container {
 
 .hero {
   grid-template-columns: 1fr 1.08fr; /* Dành cột rộng hơn một chút cho sách nổi bật. */
+  padding-bottom: 20px; /* Khối kế tiếp đã có lề phía trên. */
 }
 
-.hero-copy h1,
-.page-heading h1,
-.auth-intro h1,
 .detail-copy h1 {
   margin-top: 14px; /* Tách tiêu đề lớn khỏi dòng nhãn phía trên. */
 }
 
-.hero-copy em {
-  color: var(--rust); /* Dùng đỏ đất cho cụm chữ cuối như bản cũ. */
-  font-style: normal; /* Giữ dáng chữ thẳng đồng nhất với phần còn lại. */
-}
-
 .hero-copy .muted,
-.page-heading .muted,
-.auth-intro .muted,
 .detail-copy > .muted {
   margin-top: 14px; /* Giữ lời giới thiệu sát khối tiêu đề. */
 }
@@ -313,16 +300,13 @@ main.container {
 
 .section-rule {
   border-top: 1px solid var(--line); /* Chia vùng bằng đường kẻ, giữ nền thoáng. */
-  padding-top: 32px; /* Tách đường kẻ khỏi tiêu đề. */
+  margin-top: 32px; /* Chừa khoảng giữa vùng trước đó và đường kẻ. */
+  padding-top: 28px; /* Tách đường kẻ khỏi tiêu đề của vùng mới. */
   scroll-margin-top: 16px; /* Chừa lề đầu trang khi đi đến liên kết có dấu #. */
 }
 
 .section-heading {
-  margin-bottom: 20px; /* Chừa khoảng giữa tên mục và dữ liệu bên dưới. */
-}
-
-.section-heading .eyebrow {
-  margin-bottom: 7px; /* Tách dòng nhãn nhỏ khỏi tiêu đề. */
+  margin-bottom: 24px; /* Chừa khoảng giữa tiêu đề và hàng sách, biểu mẫu hoặc bảng. */
 }
 
 .search-bar,
@@ -449,29 +433,11 @@ main.container {
   margin-top: 24px; /* Tách phân trang khỏi hàng sách cuối. */
 }
 
-.reading-note,
 .site-footer {
-  display: flex; /* Căn nội dung hướng dẫn hoặc nhận diện theo hàng. */
+  display: flex; /* Xếp tên thư viện và thông tin đồ án trên một hàng. */
   align-items: center; /* Căn giữa các vùng theo chiều dọc. */
   gap: 24px; /* Giữ khoảng cách giữa hai nội dung. */
   border-top: 1px solid var(--line); /* Tiếp tục hệ thống đường kẻ mảnh. */
-}
-
-.reading-note {
-  margin-top: 44px; /* Tách khối hướng dẫn khỏi bảng sách. */
-  padding-block: 26px; /* Giữ khoảng trắng quanh nội dung hướng dẫn. */
-  border-bottom: 1px solid var(--line); /* Kết thúc vùng hướng dẫn bằng đường kẻ. */
-}
-
-.reading-note > strong {
-  flex-shrink: 0; /* Giữ cỡ số lớn khi cạnh đoạn văn. */
-  font-family: var(--serif); /* Dùng kiểu chữ của tiêu đề cho điểm nhấn số. */
-  font-size: clamp(2.5rem, 6vw, 4.4rem); /* Cho số lớn trên máy tính và co lại trên điện thoại. */
-  color: #7f8e7f; /* Xanh xám dịu của phần hướng dẫn bản cũ. */
-  line-height: 1; /* Giảm khoảng trắng bên trong số lớn. */
-}
-
-.site-footer {
   justify-content: space-between; /* Đặt tên thư viện và thông tin đồ án về hai phía. */
   flex-wrap: wrap; /* Cho hai phần xuống hàng trên màn hình hẹp. */
   margin-top: 56px; /* Tách chân trang khỏi nội dung chính. */
@@ -479,6 +445,25 @@ main.container {
   color: var(--muted); /* Để chân trang nhẹ hơn nội dung chính. */
   font-size: 0.76rem; /* Cỡ chữ phụ ở cuối trang. */
 }
+
+.reading-note {
+  max-width: 145ch; /* Giới hạn độ dài dòng để các bước dễ đọc. */
+}
+
+.reading-note :is(ol, ul) {
+  margin: 12px 0 24px; /* Tách danh sách khỏi tiêu đề và khối kế tiếp. */
+  padding-left: 24px; /* Chừa chỗ cho số thứ tự và dấu đầu dòng. */
+}
+
+.reading-note li + li {
+  margin-top: 10px; /* Tạo khoảng thở giữa các bước và từng quy định. */
+}
+
+.reading-note a {
+  color: var(--green); /* Dùng màu liên kết của thư viện. */
+  text-decoration: underline; /* Nhận ra liên kết ngay trong câu hướng dẫn. */
+}
+
 
 .site-footer a {
   font-family: var(--serif); /* Nhắc lại nhận diện chữ của thư viện. */
@@ -544,6 +529,10 @@ main.container {
   background: var(--sage); /* Cùng nền xanh với sách nổi bật. */
 }
 
+.notice + .notice {
+  margin-top: 12px; /* Tách các thông báo hoặc nhận xét đứng cạnh nhau. */
+}
+
 .shelf-location {
   margin-bottom: 16px; /* Tách vị trí kệ khỏi hành động mượn. */
 }
@@ -557,25 +546,24 @@ main.container {
   text-align: center; /* Căn nhãn ở giữa nút hoặc liên kết. */
 }
 
+.full-button + .full-button {
+  margin-top: 10px; /* Tách nút gửi yêu cầu và nút lưu sách khi cả hai xuất hiện. */
+}
+
 .auth-layout {
-  grid-template-columns: 1fr minmax(0, 0.9fr); /* Lời chào bên trái và form bên phải như bản cũ. */
+  grid-template-columns: 1fr minmax(0, 0.9fr); /* Tiêu đề và liên kết ở cột trái, biểu mẫu ở cột phải. */
   align-items: start; /* Biểu mẫu dài hơn vẫn bắt đầu ngang lời chào. */
 }
 
-.auth-intro .notice {
-  max-width: 380px; /* Giữ khối nhắc về thời hạn mượn vừa độ dài dòng. */
-  margin-top: 20px; /* Tách lưu ý khỏi lời giới thiệu. */
-}
-
 .panel {
-  padding: 20px; /* Tạo đệm giữa biểu mẫu và viền. */
+  padding: clamp(16px, 3vw, 24px); /* Giữ biểu mẫu thoáng và đủ chỗ trên điện thoại. */
   border: 1px solid var(--line); /* Khung biểu mẫu giữ nét mảnh của thiết kế. */
   background: #fffdf8; /* Dùng nền sáng hơn nền trang. */
 }
 
 .account-form {
   display: grid; /* Xếp các trường đăng nhập và đăng ký theo một cột. */
-  gap: 12px; /* Tạo khoảng cách nhất quán giữa các trường. */
+  gap: 16px; /* Tách từng trường của biểu mẫu đăng nhập hoặc đăng ký. */
 }
 
 .form-foot {
@@ -588,7 +576,7 @@ main.container {
   display: grid; /* Chia các trường quản lý và hồ sơ thành cột. */
   grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); /* Tự chia cột tùy chiều ngang form. */
   align-items: end; /* Căn đáy các trường có nhãn dài ngắn khác nhau. */
-  gap: 13px; /* Tách các trường và nút giữa hàng. */
+  gap: 16px; /* Tách các trường và nút theo cả hai chiều. */
   margin-block: 14px; /* Tách biểu mẫu khỏi tiêu đề hoặc bảng. */
 }
 
@@ -598,7 +586,7 @@ main.container {
 
 label {
   display: grid; /* Đặt nhãn ở trên trường nhập cùng nhóm. */
-  gap: 4px; /* Tách nhãn khỏi ô nhập. */
+  gap: 6px; /* Chừa khoảng giữa nhãn và ô nhập cùng nhóm. */
   font-size: 0.84rem; /* Các nhãn vừa đủ lớn trong form nhiều cột. */
 }
 
@@ -633,24 +621,23 @@ fieldset .check {
 }
 
 .desk-summary {
-  display: grid; /* Chia khu tóm tắt thành ba số liệu và một lời nhắc. */
-  grid-template-columns: repeat(4, minmax(0, 1fr)); /* Bốn ô ngang nhau trên máy tính. */
+  display: grid; /* Xếp ba nhóm công việc trên cùng một hàng. */
+  grid-template-columns: repeat(3, minmax(0, 1fr)); /* Mỗi nhóm có một ô cùng chiều rộng. */
   margin-block: 24px; /* Tách các ô khỏi thông báo và bảng công việc. */
   border-block: 1px solid var(--line); /* Tạo hai đường kẻ chung cho hàng số liệu. */
 }
 
-.desk-summary > button,
-.desk-summary > p {
-  padding: 16px; /* Cho chữ và số thoáng trong từng ô. */
+.desk-summary > button {
+  padding: 16px; /* Cho nhãn và số thoáng trong từng ô. */
   border: 0; /* Dùng đường kẻ chung thay khung nút. */
-  border-right: 1px solid var(--line); /* Chia ranh giới giữa hai ô. */
+  border-right: 1px solid var(--line); /* Chia ranh giới giữa các nhóm. */
   background: transparent; /* Giữ nền giấy ngà trong vùng thống kê. */
-  color: var(--ink); /* Cùng màu chữ như phần thân trang. */
-  text-align: left; /* Canh nhãn và số theo mép trái. */
+  color: var(--ink); /* Dùng màu chữ như vùng nội dung. */
+  text-align: left; /* Căn nhãn và số về cùng mép. */
 }
 
-.desk-summary > p {
-  font-size: 0.83rem; /* Giữ lời nhắc nhỏ hơn con số. */
+.desk-summary > button:last-child {
+  border-right: 0; /* Đường kẻ chỉ cần nằm giữa các nhóm. */
 }
 
 .desk-summary > button[aria-pressed="true"] {
@@ -672,6 +659,10 @@ fieldset .check {
 
 .section-nav {
   border-bottom: 1px solid var(--line); /* Giữ nét của hàng điều hướng phiếu mượn. */
+}
+
+.desk-toolbar > button[aria-pressed="true"] {
+  border-color: var(--green); /* Đánh dấu khi bảng đang hiển thị các lượt đã trả. */
 }
 
 form#ho-so {
@@ -752,7 +743,7 @@ strong.error {
   .site-nav {
     order: 1; /* Đưa các mục chính xuống hàng riêng dưới logo và tài khoản. */
     width: 100%; /* Dành đủ ngang cho các liên kết nội dung. */
-    gap: 14px; /* Chừa khoảng vừa đủ giữa ba mục chính. */
+    gap: 14px; /* Chừa khoảng giữa các liên kết chính. */
   }
 
   .hero,
@@ -774,25 +765,15 @@ strong.error {
     font-size: 1.35rem; /* Giúp tiêu đề dài vừa nửa cột cạnh bìa. */
   }
 
-  .featured-body .muted {
-    font-size: 0.79rem; /* Giữ khoảng không cho bìa và lời giới thiệu. */
-  }
-
   .book-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr)); /* Hai thẻ mỗi hàng như danh mục bản cũ. */
     gap: 21px 12px; /* Giảm khoảng giữa hai bìa cạnh nhau. */
   }
 
-  .desk-summary {
-    grid-template-columns: repeat(2, minmax(0, 1fr)); /* Hai ô mỗi hàng để số vẫn dễ nhìn. */
+  .desk-summary > button {
+    padding-inline: 8px; /* Giữ ba ô số liệu đủ chỗ trên điện thoại. */
   }
 
-  .desk-summary > button,
-  .desk-summary > p {
-    border-bottom: 1px solid var(--line); /* Tách hai hàng số liệu trên màn hình nhỏ. */
-  }
-
-  .reading-note,
   .site-footer {
     gap: 12px; /* Giảm khoảng giữa chữ và các phần nhận diện trên điện thoại. */
   }

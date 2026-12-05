@@ -46,16 +46,11 @@ async function submit() {
 <template>
   <section class="auth-layout">
     <header class="auth-intro">
-      <p class="eyebrow accent">Mục Lục / Thẻ bạn đọc</p>
-      <h1>{{ registering ? "Đăng ký tài khoản" : "Chào mừng bạn quay lại" }}</h1>
-      <p class="muted">
-        {{ registering ? "Tạo tài khoản để gửi yêu cầu và theo dõi những cuốn sách đang mượn." : "Đăng nhập để gửi yêu cầu mượn và xem phiếu mượn của bạn." }}
-      </p>
-      <p class="notice"><strong>14 ngày</strong> cho mỗi lượt mượn. Tối đa 3 quyển cùng lúc.</p>
+      <h1 id="auth-title">{{ registering ? "Đăng ký độc giả" : "Đăng nhập" }}</h1>
+      <RouterLink class="text-link" :to="{ path: '/', hash: '#huong-dan-muon' }">Xem hướng dẫn mượn sách</RouterLink>
     </header>
 
-    <form class="panel account-form" @submit.prevent="submit">
-      <h2>{{ registering ? "Đăng ký độc giả" : "Đăng nhập" }}</h2>
+    <form class="panel account-form" aria-labelledby="auth-title" @submit.prevent="submit">
       <!-- Tên được cắt khoảng trắng hai đầu. Mật khẩu giữ nguyên các ký tự đã nhập. -->
       <label>Tên đăng nhập <input v-model.trim="form.username" autocomplete="username" required /></label>
       <label>Mật khẩu

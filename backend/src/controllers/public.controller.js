@@ -1,5 +1,5 @@
 const mongoose = require("mongoose");
-const shelfList = require("../data/shelves.json");
+const { publicShelves } = require("../services/catalog.service.js");
 
 // Trả trạng thái kết nối MongoDB cho GET /api/health.
 function health(_req, res) {
@@ -14,8 +14,8 @@ function health(_req, res) {
 }
 
 // Gửi tên và mô tả các kệ cho bộ lọc công khai.
-function shelves(_req, res) {
-  res.json({ data: shelfList });
+async function shelves(_req, res) {
+  res.json({ data: await publicShelves() });
 }
 
 module.exports = { health, shelves };
